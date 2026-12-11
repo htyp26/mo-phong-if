@@ -4,6 +4,10 @@ export type ComparisonOp = '>' | '>=' | '<' | '<=' | '==' | '!=';
 
 export type LogicCombinator = 'and' | 'or';
 
+export type LogicalSubLessonId = 'logic_and' | 'logic_or' | 'logic_not';
+
+export type CustomSubLessonId = 'custom_score' | 'custom_and_or' | 'custom_not';
+
 export type VariableValue = number | boolean;
 
 export type VariableValuesMap = Record<string, VariableValue>;
@@ -59,6 +63,7 @@ export interface ScenarioDefinition {
   defaultConditions: ConditionOverride[];
   presets: ScenarioPreset[];
   supportsLogicToggle?: boolean;
+  isExtension?: boolean;
 }
 
 export type TokenKind =
@@ -132,7 +137,7 @@ export type BranchVisualState = 'idle' | 'evaluating' | 'taken' | 'false' | 'ski
 
 export interface TraceStep {
   stepIndex: number;
-  kind: 'assign' | 'eval_cond' | 'enter_else' | 'exec_stmt' | 'finish';
+  kind: 'start' | 'assign' | 'eval_cond' | 'enter_else' | 'exec_stmt' | 'finish';
   lineIndex: number;
   nodeId: string;
   edgeIdFromPrev?: string;

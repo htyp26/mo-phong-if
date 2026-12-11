@@ -13,7 +13,6 @@ import {
   CustomValidationResult,
   DragDropCodePanel,
   INITIAL_CUSTOM_SLOTS,
-  RECOMMENDED_CUSTOM_SLOTS,
   validateCustomSlots,
 } from './components/DragDropCodePanel';
 import { FlowchartCanvas } from './components/FlowchartCanvas';
@@ -24,38 +23,79 @@ import {
   TraceTablePanel,
 } from './components/InspectorAndConsole';
 import { PitfallComparator } from './components/PitfallComparator';
-import { compileScenarioSimulation, getScenarioById } from './engine/pythonBranching';
+import {
+  compileScenarioSimulation,
+  createIdleStep,
+  getCustomSubLesson,
+  getLogicalSubLesson,
+  getScenarioById,
+} from './engine/pythonBranching';
 import {
   ComparisonOp,
   ConditionOverride,
+  CustomSubLessonId,
   LogicCombinator,
+  LogicalSubLessonId,
+  ScenarioDefinition,
   ScenarioId,
+  VariableDefinition,
   VariableValue,
   VariableValuesMap,
 } from './types/simulation';
 
-function buildDefaultValues(scenarioId: ScenarioId): VariableValuesMap {
-  const sc = getScenarioById(scenarioId);
+function buildDefaultValuesFromVars(variables: VariableDefinition[]): VariableValuesMap {
   const map: VariableValuesMap = {};
-  for (const v of sc.variables) {
+  for (const v of variables) {
     map[v.name] = v.defaultValue;
   }
   return map;
 }
 
+function buildDefaultValues(scenarioId: ScenarioId): VariableValuesMap {
+  const sc = getScenarioById(scenarioId);
+  return buildDefaultValuesFromVars(sc.variables);
+}
+
 export default function App() {
-  const [scenarioId, setScenarioId] = useState<ScenarioId>('if_elif_else');
-  const scenario = useMemo(() => getScenarioById(scenarioId), [scenarioId]);
+  const [scenarioId, setScenarioId] = useState<ScenarioId>('single_if');
+  const [logicalSubId, setLogicalSubId] = useState<LogicalSubLessonId>('logic_and');
+  const [customSubId, setCustomSubId] = useState<CustomSubLessonId>('custom_score');
+  const baseScenario = useMemo(() => getScenarioById(scenarioId), [scenarioId]);
+  const customSubMeta = useMemo(() => getCustomSubLesson(customSubId), [customSubId]);
+
+  const scenario = useMemo<ScenarioDefinition>(() => {
+    if (scenarioId === 'logical_ops') {
+      const sub = getLogicalSubLesson(logicalSubId);
+      return {
+        ...baseScenario,
+        problemStatement: sub.problemStatement,
+        variables: sub.variables,
+        defaultConditions: sub.defaultConditions,
+        presets: sub.presets,
+      };
+    }
+    if (scenarioId === 'custom_builder') {
+      return {
+        ...baseScenario,
+        problemStatement: customSubMeta.problemStatement,
+        variables: customSubMeta.variables,
+        defaultConditions: customSubMeta.defaultConditions,
+        presets: customSubMeta.presets,
+      };
+    }
+    return baseScenario;
+  }, [baseScenario, scenarioId, logicalSubId, customSubMeta]);
 
   const [values, setValues] = useState<VariableValuesMap>(() =>
-    buildDefaultValues('if_elif_else')
+    buildDefaultValues('single_if')
   );
   const [conditions, setConditions] = useState<ConditionOverride[]>(() =>
-    getScenarioById('if_elif_else').defaultConditions.map((c) => ({ ...c }))
+    getScenarioById('single_if').defaultConditions.map((c) => ({ ...c }))
   );
   const [logicCombinator, setLogicCombinator] = useState<LogicCombinator>('and');
 
-  const [stepIndex, setStepIndex] = useState<number>(999);
+  // -1 means idle/uncolored before execution starts from "Bắt đầu"
+  const [stepIndex, setStepIndex] = useState<number>(-1);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
@@ -71,18 +111,32 @@ export default function App() {
   const isCustomMode = scenarioId === 'custom_builder';
 
   const simulation = useMemo(
-    () => compileScenarioSimulation(scenario, values, conditions, logicCombinator),
-    [scenario, values, conditions, logicCombinator]
+    () =>
+      compileScenarioSimulation(
+        scenario,
+        values,
+        conditions,
+        logicCombinator,
+        logicalSubId,
+        customSubId
+      ),
+    [scenario, values, conditions, logicCombinator, logicalSubId, customSubId]
   );
 
-  const clampedStepIndex = Math.max(0, Math.min(stepIndex, simulation.trace.length - 1));
-  const currentStep = simulation.trace[clampedStepIndex] ?? simulation.trace[0];
+  const idleStep = useMemo(() => createIdleStep(simulation), [simulation]);
+  const isIdle = stepIndex < 0;
+  const clampedStepIndex = isIdle
+    ? -1
+    : Math.max(0, Math.min(stepIndex, simulation.trace.length - 1));
+  const currentStep = isIdle
+    ? idleStep
+    : (simulation.trace[clampedStepIndex] ?? idleStep);
 
   useEffect(() => {
-    setStepIndex(999);
+    setStepIndex(-1);
     setIsPlaying(false);
     setHoveredNodeId(null);
-  }, [scenarioId]);
+  }, [scenarioId, logicalSubId, customSubId]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -92,7 +146,9 @@ export default function App() {
     }
     const intervalMs = Math.round(900 / playbackSpeed);
     const timer = window.setTimeout(() => {
-      setStepIndex((prev) => Math.min(prev + 1, simulation.trace.length - 1));
+      setStepIndex((prev) =>
+        prev < 0 ? 0 : Math.min(prev + 1, simulation.trace.length - 1)
+      );
     }, intervalMs);
     return () => window.clearTimeout(timer);
   }, [isPlaying, clampedStepIndex, simulation.trace.length, playbackSpeed]);
@@ -100,56 +156,102 @@ export default function App() {
   const handleSelectScenario = (nextId: ScenarioId) => {
     const nextScenario = getScenarioById(nextId);
     setScenarioId(nextId);
-    setValues(buildDefaultValues(nextId));
-    setConditions(nextScenario.defaultConditions.map((c) => ({ ...c })));
-    setLogicCombinator(nextId === 'logical_ops' ? 'or' : 'and');
-    setIsPlaying(false);
-    if (nextId === 'custom_builder') {
+    if (nextId === 'logical_ops') {
+      const sub = getLogicalSubLesson('logic_and');
+      setLogicalSubId('logic_and');
+      setValues(buildDefaultValuesFromVars(sub.variables));
+      setConditions(sub.defaultConditions.map((c) => ({ ...c })));
+    } else if (nextId === 'custom_builder') {
+      const sub = getCustomSubLesson('custom_score');
+      setCustomSubId('custom_score');
+      setValues(buildDefaultValuesFromVars(sub.variables));
+      setConditions(sub.defaultConditions.map((c) => ({ ...c })));
       setCustomSlots(INITIAL_CUSTOM_SLOTS);
       setCustomHasRun(false);
       setCustomValidation(null);
+    } else {
+      setValues(buildDefaultValues(nextId));
+      setConditions(nextScenario.defaultConditions.map((c) => ({ ...c })));
     }
+    setLogicCombinator('and');
+    setStepIndex(-1);
+    setIsPlaying(false);
+  };
+
+  const handleSelectLogicalSub = (nextSubId: LogicalSubLessonId) => {
+    const sub = getLogicalSubLesson(nextSubId);
+    setLogicalSubId(nextSubId);
+    setValues(buildDefaultValuesFromVars(sub.variables));
+    setConditions(sub.defaultConditions.map((c) => ({ ...c })));
+    setStepIndex(-1);
+    setIsPlaying(false);
+    setHoveredNodeId(null);
+  };
+
+  const handleSelectCustomSub = (nextSubId: CustomSubLessonId) => {
+    const sub = getCustomSubLesson(nextSubId);
+    setCustomSubId(nextSubId);
+    setValues(buildDefaultValuesFromVars(sub.variables));
+    setConditions(sub.defaultConditions.map((c) => ({ ...c })));
+    setLogicCombinator(sub.recommendedLogicOp);
+    setCustomSlots(INITIAL_CUSTOM_SLOTS);
+    setCustomHasRun(false);
+    setCustomValidation(null);
+    setStepIndex(-1);
+    setIsPlaying(false);
+    setHoveredNodeId(null);
   };
 
   const handleChangeValue = (name: string, val: VariableValue) => {
     setValues((prev) => ({ ...prev, [name]: val }));
     setIsPlaying(false);
-    setStepIndex(999);
+    setStepIndex(-1);
   };
 
   const handleApplyPreset = (presetValues: VariableValuesMap) => {
     setValues({ ...presetValues });
     setIsPlaying(false);
-    setStepIndex(999);
+    setStepIndex(-1);
   };
 
   const handleChangeCondition = (id: string, patch: Partial<ConditionOverride>) => {
     setConditions((prev) =>
       prev.map((c) => (c.id === id ? { ...c, ...patch } : c))
     );
-    if (isCustomMode && patch.op) {
-      setCustomSlots((prev) => ({ ...prev, slot_op: patch.op! }));
+    if (isCustomMode && patch.op && customSubMeta.midKind === 'compare') {
+      setCustomSlots((prev) => ({ ...prev, slot_mid: patch.op! }));
     }
     setIsPlaying(false);
-    setStepIndex(999);
+    setStepIndex(-1);
   };
 
   const handleChangeCombinator = (comb: LogicCombinator) => {
     setLogicCombinator(comb);
     setIsPlaying(false);
-    setStepIndex(999);
+    setStepIndex(-1);
   };
 
   const handleResetScenario = () => {
-    setValues(buildDefaultValues(scenarioId));
-    setConditions(scenario.defaultConditions.map((c) => ({ ...c })));
-    setLogicCombinator(scenarioId === 'logical_ops' ? 'or' : 'and');
+    if (scenarioId === 'logical_ops') {
+      const sub = getLogicalSubLesson(logicalSubId);
+      setValues(buildDefaultValuesFromVars(sub.variables));
+      setConditions(sub.defaultConditions.map((c) => ({ ...c })));
+      setLogicCombinator('and');
+    } else if (scenarioId === 'custom_builder') {
+      setValues(buildDefaultValuesFromVars(customSubMeta.variables));
+      setConditions(customSubMeta.defaultConditions.map((c) => ({ ...c })));
+      setLogicCombinator(customSubMeta.recommendedLogicOp);
+    } else {
+      setValues(buildDefaultValues(scenarioId));
+      setConditions(scenario.defaultConditions.map((c) => ({ ...c })));
+      setLogicCombinator('and');
+    }
     setIsPlaying(false);
-    setStepIndex(999);
+    setStepIndex(-1);
   };
 
   const runCustomValidation = (autoPlay: boolean, startFromZero: boolean) => {
-    const result = validateCustomSlots(customSlots, conditions[0]?.op ?? '>=');
+    const result = validateCustomSlots(customSlots, customSubMeta);
     setCustomValidation(result);
     if (!result.isComplete || !result.isSyntaxValid) {
       setCustomHasRun(false);
@@ -159,6 +261,7 @@ export default function App() {
     setConditions((prev) =>
       prev.map((c, idx) => (idx === 0 ? { ...c, op: result.resolvedOp } : c))
     );
+    setLogicCombinator(result.resolvedLogicOp);
     setCustomHasRun(true);
     if (startFromZero) {
       setStepIndex(0);
@@ -174,12 +277,22 @@ export default function App() {
     setCustomHasRun(false);
     setCustomValidation(null);
     setIsPlaying(false);
-    if (slotId === 'slot_op' && value && VALID_CUSTOM_OPS.includes(value as ComparisonOp)) {
-      setConditions((prev) =>
-        prev.map((c, idx) =>
-          idx === 0 ? { ...c, op: value as ComparisonOp } : c
-        )
-      );
+    if (slotId === 'slot_mid' && value) {
+      if (
+        customSubMeta.midKind === 'compare' &&
+        VALID_CUSTOM_OPS.includes(value as ComparisonOp)
+      ) {
+        setConditions((prev) =>
+          prev.map((c, idx) =>
+            idx === 0 ? { ...c, op: value as ComparisonOp } : c
+          )
+        );
+      } else if (
+        customSubMeta.midKind === 'binary_logic' &&
+        (value === 'and' || value === 'or')
+      ) {
+        setLogicCombinator(value);
+      }
     }
   };
 
@@ -191,10 +304,13 @@ export default function App() {
   };
 
   const handleFillCustomExample = () => {
-    setCustomSlots(RECOMMENDED_CUSTOM_SLOTS);
+    setCustomSlots({ ...customSubMeta.recommendedSlots });
     setConditions((prev) =>
-      prev.map((c, idx) => (idx === 0 ? { ...c, op: '>=' } : c))
+      prev.map((c, idx) =>
+        idx === 0 ? { ...c, op: customSubMeta.recommendedOp } : c
+      )
     );
+    setLogicCombinator(customSubMeta.recommendedLogicOp);
     setCustomValidation(null);
     setCustomHasRun(false);
     setIsPlaying(false);
@@ -209,7 +325,7 @@ export default function App() {
       setIsPlaying(false);
       return;
     }
-    if (clampedStepIndex >= simulation.trace.length - 1) {
+    if (stepIndex < 0 || clampedStepIndex >= simulation.trace.length - 1) {
       setStepIndex(0);
     }
     setIsPlaying(true);
@@ -221,6 +337,10 @@ export default function App() {
       return;
     }
     setIsPlaying(false);
+    if (stepIndex < 0) {
+      setStepIndex(0);
+      return;
+    }
     if (clampedStepIndex >= simulation.trace.length - 1) {
       return;
     }
@@ -233,7 +353,7 @@ export default function App() {
       return;
     }
     setIsPlaying(false);
-    setStepIndex(0);
+    setStepIndex(-1);
   };
 
   const handleJumpToLine = (lineIdx: number) => {
@@ -265,9 +385,15 @@ export default function App() {
     if (!customHasRun) {
       const filled = (Object.values(customSlots) as (string | null)[]).filter(Boolean)
         .length;
+      const modeTitle =
+        customSubMeta.midKind === 'binary_logic'
+          ? 'Thực hành kéo thả if - else có and / or'
+          : customSubMeta.midKind === 'unary_not'
+            ? 'Thực hành kéo thả if - else có not'
+            : 'Thực hành kéo thả câu lệnh if - else';
       if (filled < 3) {
         return {
-          badge: 'Thực hành kéo thả câu lệnh if - else',
+          badge: modeTitle,
           title: 'Hoàn thiện mã nguồn',
           message: `Kéo các mảnh ghép từ Kho mảnh ghép thả vào 3 ô trống trong cột Mã nguồn Python (${filled}/3 ô), sau đó bấm "Bấm chạy quan sát".`,
           tone: 'info',
@@ -283,7 +409,7 @@ export default function App() {
     }
     if (customValidation?.logicNote && clampedStepIndex === simulation.trace.length - 1) {
       return {
-        badge: 'Quan sát kết quả phép so sánh',
+        badge: 'Quan sát kết quả biểu thức điều kiện',
         title: 'Gợi ý đối chiếu đề bài',
         message: customValidation.logicNote,
         tone: 'warning',
@@ -295,6 +421,7 @@ export default function App() {
     customValidation,
     customHasRun,
     customSlots,
+    customSubMeta.midKind,
     clampedStepIndex,
     simulation.trace.length,
   ]);
@@ -323,8 +450,12 @@ export default function App() {
 
             {/* Tier 2: Problem Statement + Variable Inputs + Playback Toolbar */}
             <VariableControls
-              key={scenario.id}
+              key={`${scenario.id}-${logicalSubId}-${customSubId}`}
               scenario={scenario}
+              logicalSubId={logicalSubId}
+              onSelectLogicalSub={handleSelectLogicalSub}
+              customSubId={customSubId}
+              onSelectCustomSub={handleSelectCustomSub}
               values={values}
               conditions={conditions}
               logicCombinator={logicCombinator}
@@ -333,7 +464,7 @@ export default function App() {
               onChangeCondition={handleChangeCondition}
               onChangeCombinator={handleChangeCombinator}
               onResetScenario={handleResetScenario}
-              stepIndex={showCustomLockedPanels ? 0 : clampedStepIndex}
+              stepIndex={showCustomLockedPanels ? -1 : clampedStepIndex}
               totalSteps={simulation.trace.length}
               isPlaying={isPlaying}
               playbackSpeed={playbackSpeed}
@@ -352,6 +483,7 @@ export default function App() {
                 {isCustomMode ? (
                   <DragDropCodePanel
                     scenarioBadge={`${scenario.stageNumber}. ${scenario.shortTitle}`}
+                    customSubMeta={customSubMeta}
                     lines={simulation.lines}
                     conditions={conditions}
                     slots={customSlots}
@@ -439,10 +571,24 @@ export default function App() {
                       <p className="text-sm font-bold text-slate-800">
                         Ô nhớ và lịch sử biến thiên
                       </p>
-                      <p className="text-xs text-slate-600 max-w-[230px] leading-relaxed">
+                      <p className="text-xs text-slate-600 max-w-[240px] leading-relaxed">
                         Sau khi kéo thả xong và bấm Chạy, giá trị biến{' '}
-                        <code className="font-mono font-semibold text-slate-800">diem</code> và{' '}
-                        <code className="font-mono font-semibold text-slate-800">ket_qua</code> sẽ được theo dõi từng bước tại đây.
+                        <code className="font-mono font-semibold text-slate-800">
+                          {customSubMeta.variableName}
+                        </code>
+                        {customSubMeta.secondVariableName && (
+                          <>
+                            {', '}
+                            <code className="font-mono font-semibold text-slate-800">
+                              {customSubMeta.secondVariableName}
+                            </code>
+                          </>
+                        )}{' '}
+                        và{' '}
+                        <code className="font-mono font-semibold text-slate-800">
+                          {customSubMeta.resultVarName}
+                        </code>{' '}
+                        sẽ được theo dõi từng bước tại đây.
                       </p>
                     </div>
                   </div>

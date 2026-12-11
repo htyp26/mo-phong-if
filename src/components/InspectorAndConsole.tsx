@@ -88,7 +88,11 @@ export const StepExplanationBanner: React.FC<StepExplanationBannerProps> = ({
               </span>
 
               <span className="text-[11px] font-medium text-slate-500 tabular-nums">
-                Bước {currentStep.stepIndex + 1} · Dòng {currentStep.lineIndex + 1}
+                {currentStep.stepIndex < 0
+                  ? 'Chưa chạy · Bấm nút để bắt đầu'
+                  : currentStep.lineIndex >= 0
+                    ? `Bước ${currentStep.stepIndex + 1} · Dòng ${currentStep.lineIndex + 1}`
+                    : `Bước ${currentStep.stepIndex + 1} · Sơ đồ khối`}
               </span>
 
               {currentStep.kind === 'eval_cond' && currentStep.condResult !== undefined && (
@@ -169,10 +173,18 @@ export const TraceTablePanel: React.FC<TraceTablePanelProps> = ({
   skippedBranchesCount,
   onSelectStep,
 }) => {
-  const currentStep = trace[currentStepIndex] ?? trace[0];
-  const visibleHistory = trace.slice(0, currentStepIndex + 1);
+  const isIdle = currentStepIndex < 0;
+  const currentStep = isIdle ? null : (trace[currentStepIndex] ?? null);
+  const visibleHistory = isIdle ? [] : trace.slice(0, currentStepIndex + 1);
 
   const getStepBadge = (step: TraceStep) => {
+    if (step.kind === 'start') {
+      return (
+        <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10.5px] font-semibold">
+          Bắt đầu
+        </span>
+      );
+    }
     if (step.kind === 'eval_cond') {
       return step.condResult ? (
         <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10.5px] font-semibold">
@@ -232,7 +244,7 @@ export const TraceTablePanel: React.FC<TraceTablePanelProps> = ({
         </div>
 
         <span className="px-2 py-0.5 rounded-lg bg-amber-100 border border-amber-200 text-amber-950 text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0">
-          Bước: {currentStepIndex + 1} / {trace.length}
+          Bước: {isIdle ? 0 : currentStepIndex + 1} / {trace.length}
         </span>
       </div>
 
@@ -246,41 +258,49 @@ export const TraceTablePanel: React.FC<TraceTablePanelProps> = ({
               <span>Giá trị hiện tại trong ô nhớ:</span>
             </div>
             <span className="text-[11px] text-slate-500 tabular-nums">
-              {currentStep.variablesSnapshot.length} biến
+              {currentStep ? currentStep.variablesSnapshot.length : 0} biến
             </span>
           </div>
 
-          <div
-            className={`grid gap-2 ${
-              currentStep.variablesSnapshot.length === 1
-                ? 'grid-cols-1'
-                : currentStep.variablesSnapshot.length === 2
-                  ? 'grid-cols-2'
-                  : 'grid-cols-2 lg:grid-cols-3'
-            }`}
-          >
-            {currentStep.variablesSnapshot.map((item) => {
-              const isChanged = currentStep.changedVar === item.name;
-              return (
-                <div
-                  key={item.name}
-                  className={`rounded-xl border px-2 py-1.5 text-center transition-colors min-w-0 ${
-                    isChanged
-                      ? 'bg-amber-100/90 border-amber-400 ring-2 ring-amber-300/60'
-                      : 'bg-amber-50/85 border-amber-300/90'
-                  }`}
-                >
-                  <div className="flex items-center justify-center gap-1 text-[10.5px] sm:text-[11px] font-mono font-semibold text-amber-900 truncate">
-                    <span className="truncate">{item.name}</span>
-                    <span className="text-amber-700/80 font-normal shrink-0">({item.pyType})</span>
+          {!currentStep || currentStep.variablesSnapshot.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/80 px-3 py-2.5 text-center text-[11.5px] text-slate-500">
+              {isIdle
+                ? 'Chưa chạy — bấm "Chạy từng bước" hoặc "Tự động chạy" để bắt đầu từ khối Bắt đầu.'
+                : 'Đang ở khối Bắt đầu — chưa có biến nào được tạo trong bộ nhớ.'}
+            </div>
+          ) : (
+            <div
+              className={`grid gap-2 ${
+                currentStep.variablesSnapshot.length === 1
+                  ? 'grid-cols-1'
+                  : currentStep.variablesSnapshot.length === 2
+                    ? 'grid-cols-2'
+                    : 'grid-cols-2 lg:grid-cols-3'
+              }`}
+            >
+              {currentStep.variablesSnapshot.map((item) => {
+                const isChanged = currentStep.changedVar === item.name;
+                return (
+                  <div
+                    key={item.name}
+                    className={`rounded-xl border px-2 py-1.5 text-center transition-colors min-w-0 ${
+                      isChanged
+                        ? 'bg-amber-100/90 border-amber-400 ring-2 ring-amber-300/60'
+                        : 'bg-amber-50/85 border-amber-300/90'
+                    }`}
+                  >
+                    <div className="flex items-center justify-center gap-1 text-[10.5px] sm:text-[11px] font-mono font-semibold text-amber-900 truncate">
+                      <span className="truncate">{item.name}</span>
+                      <span className="text-amber-700/80 font-normal shrink-0">({item.pyType})</span>
+                    </div>
+                    <div className="mt-0.5 font-mono text-sm sm:text-base xl:text-lg font-bold text-slate-900 tabular-nums truncate">
+                      {item.displayValue}
+                    </div>
                   </div>
-                  <div className="mt-0.5 font-mono text-sm sm:text-base xl:text-lg font-bold text-slate-900 tabular-nums truncate">
-                    {item.displayValue}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Bottom block: Step-by-step Trace History Table */}
@@ -306,32 +326,45 @@ export const TraceTablePanel: React.FC<TraceTablePanelProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {visibleHistory.map((step) => {
-                  const isCurrentRow = step.stepIndex === currentStepIndex;
-                  return (
-                    <tr
-                      key={step.stepIndex}
-                      onClick={() => onSelectStep(step.stepIndex)}
-                      className={`cursor-pointer transition-colors ${
-                        isCurrentRow
-                          ? 'bg-sky-50/90 font-medium'
-                          : 'hover:bg-slate-50'
-                      }`}
+                {visibleHistory.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-5 px-3 text-center text-xs text-slate-400 italic"
                     >
-                      <td className="py-1.5 xl:py-2 px-1.5 xl:px-2.5 font-mono text-slate-700 tabular-nums whitespace-nowrap">
-                        #{step.stepIndex + 1}
-                        <span className="text-slate-400 ml-1">D{step.lineIndex + 1}</span>
-                      </td>
-                      <td className="py-1.5 xl:py-2 px-1.5 xl:px-2 whitespace-nowrap">{getStepBadge(step)}</td>
-                      <td className="py-1.5 xl:py-2 px-1.5 xl:px-2 font-mono text-[10.5px] xl:text-[11px] text-slate-800 tabular-nums">
-                        {formatVarsSummary(step)}
-                      </td>
-                      <td className="py-1.5 xl:py-2 px-1.5 xl:px-2.5 text-slate-700 leading-snug">
-                        {step.title}
-                      </td>
-                    </tr>
-                  );
-                })}
+                      Chưa có bước thực thi. Bấm &quot;Chạy từng bước&quot; hoặc &quot;Tự động chạy&quot; để quan sát từ khối Bắt đầu.
+                    </td>
+                  </tr>
+                ) : (
+                  visibleHistory.map((step) => {
+                    const isCurrentRow = step.stepIndex === currentStepIndex;
+                    return (
+                      <tr
+                        key={step.stepIndex}
+                        onClick={() => onSelectStep(step.stepIndex)}
+                        className={`cursor-pointer transition-colors ${
+                          isCurrentRow
+                            ? 'bg-sky-50/90 font-medium'
+                            : 'hover:bg-slate-50'
+                        }`}
+                      >
+                        <td className="py-1.5 xl:py-2 px-1.5 xl:px-2.5 font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                          #{step.stepIndex + 1}
+                          {step.lineIndex >= 0 && (
+                            <span className="text-slate-400 ml-1">D{step.lineIndex + 1}</span>
+                          )}
+                        </td>
+                        <td className="py-1.5 xl:py-2 px-1.5 xl:px-2 whitespace-nowrap">{getStepBadge(step)}</td>
+                        <td className="py-1.5 xl:py-2 px-1.5 xl:px-2 font-mono text-[10.5px] xl:text-[11px] text-slate-800 tabular-nums">
+                          {formatVarsSummary(step) || '—'}
+                        </td>
+                        <td className="py-1.5 xl:py-2 px-1.5 xl:px-2.5 text-slate-700 leading-snug">
+                          {step.title}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
@@ -340,12 +373,23 @@ export const TraceTablePanel: React.FC<TraceTablePanelProps> = ({
 
       {/* Subtle summary footer */}
       <div className="px-3.5 py-2 border-t border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 shrink-0">
-        <span className="truncate">
-          Nhánh: <strong className="text-slate-900">{finalBranchLabel}</strong>
-        </span>
-        <span className="tabular-nums whitespace-nowrap">
-          Xét {evaluatedConditionsCount} ĐK · Bỏ qua {skippedBranchesCount} nhánh
-        </span>
+        {isIdle ? (
+          <>
+            <span className="truncate">
+              Trạng thái: <strong className="text-slate-900">Đang chờ chạy</strong>
+            </span>
+            <span className="whitespace-nowrap">Bắt đầu → Kết thúc</span>
+          </>
+        ) : (
+          <>
+            <span className="truncate">
+              Nhánh: <strong className="text-slate-900">{finalBranchLabel}</strong>
+            </span>
+            <span className="tabular-nums whitespace-nowrap">
+              Xét {evaluatedConditionsCount} ĐK · Bỏ qua {skippedBranchesCount} nhánh
+            </span>
+          </>
+        )}
       </div>
     </div>
   );

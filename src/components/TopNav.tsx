@@ -58,7 +58,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   if (showComparator) onToggleComparator();
                   onSelectScenario(item.id);
                 }}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
+                className={`inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
                   active
                     ? 'bg-sky-50 text-sky-900 font-semibold border border-sky-200'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
@@ -67,7 +67,18 @@ export const TopNav: React.FC<TopNavProps> = ({
                 <span className="font-mono text-[10.5px] text-slate-400 mr-1">
                   {item.stageNumber}.
                 </span>
-                {item.shortTitle}
+                <span>{item.shortTitle}</span>
+                {item.isExtension && (
+                  <span
+                    className={`ml-1.5 px-1.5 py-0.2 rounded text-[9.5px] font-bold leading-tight ${
+                      active
+                        ? 'bg-violet-200/80 text-violet-900'
+                        : 'bg-violet-100 text-violet-700'
+                    }`}
+                  >
+                    Mở rộng
+                  </span>
+                )}
               </button>
             );
           })}

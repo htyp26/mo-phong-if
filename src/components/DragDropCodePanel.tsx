@@ -10,28 +10,24 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+import { CustomSubLessonMeta } from '../engine/pythonBranching';
 import {
   CodeLine,
   CodeToken,
   ComparisonOp,
   ConditionOverride,
+  LogicCombinator,
   TraceStep,
 } from '../types/simulation';
 
-export type CustomSlotId = 'slot_if' | 'slot_op' | 'slot_else';
+export type CustomSlotId = 'slot_if' | 'slot_mid' | 'slot_tail';
 
 export type CustomSlotsState = Record<CustomSlotId, string | null>;
 
 export const INITIAL_CUSTOM_SLOTS: CustomSlotsState = {
   slot_if: null,
-  slot_op: null,
-  slot_else: null,
-};
-
-export const RECOMMENDED_CUSTOM_SLOTS: CustomSlotsState = {
-  slot_if: 'if',
-  slot_op: '>=',
-  slot_else: 'else',
+  slot_mid: null,
+  slot_tail: null,
 };
 
 const VALID_COMPARISON_OPS: ComparisonOp[] = ['>=', '>', '<', '<=', '==', '!='];
@@ -40,6 +36,9 @@ const PIECE_BANK = [
   { id: 'if', label: 'if', hint: 'Mở đầu câu lệnh rẽ nhánh' },
   { id: 'else', label: 'else', hint: 'Nhánh ngược lại khi if Sai' },
   { id: 'elif', label: 'elif', hint: 'Dùng khi có thêm điều kiện thứ 2' },
+  { id: 'and', label: 'and', hint: 'Đúng khi CẢ HAI điều kiện đều Đúng' },
+  { id: 'or', label: 'or', hint: 'Đúng khi ÍT NHẤT MỘT điều kiện Đúng' },
+  { id: 'not', label: 'not', hint: 'Phủ định (đảo ngược True ↔ False)' },
   { id: '>=', label: '>=', hint: 'Lớn hơn hoặc bằng' },
   { id: '>', label: '>', hint: 'Lớn hơn hẳn' },
   { id: '<', label: '<', hint: 'Nhỏ hơn' },
@@ -54,11 +53,12 @@ export interface CustomValidationResult {
   invalidSlots: CustomSlotId[];
   logicNote: string | null;
   resolvedOp: ComparisonOp;
+  resolvedLogicOp: LogicCombinator;
 }
 
 export function validateCustomSlots(
   slots: CustomSlotsState,
-  targetOp: ComparisonOp = '>='
+  customSubMeta: CustomSubLessonMeta
 ): CustomValidationResult {
   const missing = (Object.keys(slots) as CustomSlotId[]).filter((k) => !slots[k]);
   if (missing.length > 0) {
@@ -69,38 +69,69 @@ export function validateCustomSlots(
       errorMessage: `Còn ${missing.length} ô trống chưa điền. Hãy kéo thả mảnh ghép vào đủ 3 vị trí rồi bấm Chạy.`,
       invalidSlots: missing,
       logicNote: null,
-      resolvedOp: targetOp,
+      resolvedOp: customSubMeta.recommendedOp,
+      resolvedLogicOp: customSubMeta.recommendedLogicOp,
     };
   }
 
   const invalidSlots: CustomSlotId[] = [];
   let errorLineIndex: number | null = null;
   let errorMessage: string | null = null;
+  const ifLineIdx = customSubMeta.midKind === 'binary_logic' ? 2 : 1;
+  const tailLineIdx = customSubMeta.midKind === 'binary_logic' ? 4 : 3;
 
   if (slots.slot_if !== 'if') {
     invalidSlots.push('slot_if');
-    errorLineIndex = 1;
-    errorMessage = `Lỗi cú pháp dòng 2: Câu lệnh điều kiện mở đầu phải là từ khóa "if", không thể dùng "${slots.slot_if}".`;
-  } else if (!VALID_COMPARISON_OPS.includes(slots.slot_op as ComparisonOp)) {
-    invalidSlots.push('slot_op');
-    errorLineIndex = 1;
-    errorMessage = `Lỗi cú pháp dòng 2: Giữa biến "diem" và số ngưỡng cần một phép so sánh (>=, >, <, ==), không thể dùng "${slots.slot_op}".`;
-  } else if (slots.slot_else !== 'else') {
-    invalidSlots.push('slot_else');
-    errorLineIndex = 3;
-    errorMessage = `Lỗi cú pháp dòng 4: Nhánh ngược lại không kèm điều kiện phải là từ khóa "else", không thể dùng "${slots.slot_else}".`;
+    errorLineIndex = ifLineIdx;
+    errorMessage = `Lỗi cú pháp dòng ${ifLineIdx + 1}: Câu lệnh điều kiện mở đầu phải là từ khóa "if", không thể dùng "${slots.slot_if}".`;
+  } else if (
+    customSubMeta.midKind === 'compare' &&
+    !VALID_COMPARISON_OPS.includes(slots.slot_mid as ComparisonOp)
+  ) {
+    invalidSlots.push('slot_mid');
+    errorLineIndex = ifLineIdx;
+    errorMessage = `Lỗi cú pháp dòng ${ifLineIdx + 1}: Giữa biến "${customSubMeta.variableName}" và số ngưỡng cần một phép so sánh (>=, >, <, ==), không thể dùng "${slots.slot_mid}".`;
+  } else if (
+    customSubMeta.midKind === 'binary_logic' &&
+    slots.slot_mid !== 'and' &&
+    slots.slot_mid !== 'or'
+  ) {
+    invalidSlots.push('slot_mid');
+    errorLineIndex = ifLineIdx;
+    errorMessage = `Lỗi cú pháp dòng ${ifLineIdx + 1}: Để kết hợp 2 điều kiện cần dùng toán tử "and" hoặc "or", không thể dùng "${slots.slot_mid}".`;
+  } else if (customSubMeta.midKind === 'unary_not' && slots.slot_mid !== 'not') {
+    invalidSlots.push('slot_mid');
+    errorLineIndex = ifLineIdx;
+    errorMessage = `Lỗi cú pháp dòng ${ifLineIdx + 1}: Để phủ định giá trị biến "${customSubMeta.variableName}", cần dùng toán tử "not", không thể dùng "${slots.slot_mid}".`;
+  } else if (slots.slot_tail !== customSubMeta.recommendedSlots.slot_tail) {
+    invalidSlots.push('slot_tail');
+    errorLineIndex = tailLineIdx;
+    errorMessage = `Lỗi cú pháp dòng ${tailLineIdx + 1}: Nhánh ngược lại của câu lệnh if phải là từ khóa "else", không thể dùng "${slots.slot_tail}".`;
   }
 
-  const resolvedOp: ComparisonOp = VALID_COMPARISON_OPS.includes(
-    slots.slot_op as ComparisonOp
-  )
-    ? (slots.slot_op as ComparisonOp)
-    : targetOp;
+  const resolvedOp: ComparisonOp =
+    customSubMeta.midKind === 'compare' &&
+    VALID_COMPARISON_OPS.includes(slots.slot_mid as ComparisonOp)
+      ? (slots.slot_mid as ComparisonOp)
+      : customSubMeta.recommendedOp;
 
-  const logicNote =
-    !errorMessage && resolvedOp !== '>='
-      ? `Code hợp lệ với phép so sánh "${resolvedOp}"! Tuy nhiên đề bài yêu cầu từ 5.0 trở lên (diem >= 5.0) mới Đạt — hãy thử đổi sang ">=" để so sánh kết quả.`
-      : null;
+  const resolvedLogicOp: LogicCombinator =
+    customSubMeta.midKind === 'binary_logic' &&
+    (slots.slot_mid === 'and' || slots.slot_mid === 'or')
+      ? (slots.slot_mid as LogicCombinator)
+      : customSubMeta.recommendedLogicOp;
+
+  let logicNote: string | null = null;
+  if (!errorMessage) {
+    if (customSubMeta.midKind === 'compare' && resolvedOp !== customSubMeta.recommendedOp) {
+      logicNote = `Code hợp lệ với phép so sánh "${resolvedOp}"! ${customSubMeta.logicReminder}`;
+    } else if (
+      customSubMeta.midKind === 'binary_logic' &&
+      resolvedLogicOp !== customSubMeta.recommendedLogicOp
+    ) {
+      logicNote = `Code đang chạy với toán tử "${resolvedLogicOp}"! ${customSubMeta.logicReminder}`;
+    }
+  }
 
   return {
     isComplete: true,
@@ -110,11 +141,13 @@ export function validateCustomSlots(
     invalidSlots,
     logicNote,
     resolvedOp,
+    resolvedLogicOp,
   };
 }
 
 interface DragDropCodePanelProps {
   scenarioBadge: string;
+  customSubMeta: CustomSubLessonMeta;
   lines: CodeLine[];
   conditions: ConditionOverride[];
   slots: CustomSlotsState;
@@ -143,6 +176,7 @@ const TOKEN_CLASSES: Record<CodeToken['kind'], string> = {
 
 export const DragDropCodePanel: React.FC<DragDropCodePanelProps> = ({
   scenarioBadge,
+  customSubMeta,
   lines,
   conditions,
   slots,
@@ -227,22 +261,52 @@ export const DragDropCodePanel: React.FC<DragDropCodePanelProps> = ({
   };
 
   const renderLineContent = (idx: number, line: CodeLine) => {
-    if (idx === 1 && c1) {
-      return (
-        <span className="inline-flex flex-wrap items-center gap-y-0.5">
-          {renderSlot('slot_if', 'từ khóa 1')}
-          <span className="text-slate-100 ml-1">diem</span>
-          <span className="mx-0.5">{renderSlot('slot_op', 'so sánh')}</span>
-          <span className="text-amber-300 tabular-nums">{c1.threshold}</span>
-          <span className="text-slate-400">:</span>
-        </span>
-      );
+    const ifLineIdx = customSubMeta.midKind === 'binary_logic' ? 2 : 1;
+    const tailLineIdx = customSubMeta.midKind === 'binary_logic' ? 4 : 3;
+
+    if (idx === ifLineIdx) {
+      if (customSubMeta.midKind === 'compare' && c1) {
+        return (
+          <span className="inline-flex flex-wrap items-center gap-y-0.5">
+            {renderSlot('slot_if', 'từ khóa 1')}
+            <span className="text-slate-100 ml-1">{customSubMeta.variableName}</span>
+            <span className="mx-0.5">{renderSlot('slot_mid', customSubMeta.midPlaceholder)}</span>
+            <span className="text-amber-300 tabular-nums">{c1.threshold}</span>
+            <span className="text-slate-400">:</span>
+          </span>
+        );
+      }
+
+      if (customSubMeta.midKind === 'binary_logic' && c1) {
+        return (
+          <span className="inline-flex flex-wrap items-center gap-y-0.5">
+            {renderSlot('slot_if', 'từ khóa 1')}
+            <span className="text-slate-100 ml-1">{customSubMeta.variableName}</span>
+            <span className="text-sky-300 mx-1">{c1.op}</span>
+            <span className="text-amber-300 tabular-nums">{c1.threshold}</span>
+            <span className="mx-0.5">{renderSlot('slot_mid', customSubMeta.midPlaceholder)}</span>
+            <span className="text-slate-100">{customSubMeta.secondVariableName}</span>
+            <span className="text-slate-400">:</span>
+          </span>
+        );
+      }
+
+      if (customSubMeta.midKind === 'unary_not') {
+        return (
+          <span className="inline-flex flex-wrap items-center gap-y-0.5">
+            {renderSlot('slot_if', 'từ khóa 1')}
+            <span className="mx-0.5">{renderSlot('slot_mid', customSubMeta.midPlaceholder)}</span>
+            <span className="text-slate-100 ml-0.5">{customSubMeta.variableName}</span>
+            <span className="text-slate-400">:</span>
+          </span>
+        );
+      }
     }
 
-    if (idx === 3) {
+    if (idx === tailLineIdx) {
       return (
         <span className="inline-flex items-center">
-          {renderSlot('slot_else', 'từ khóa 2')}
+          {renderSlot('slot_tail', 'từ khóa 2')}
           <span className="text-slate-400">:</span>
         </span>
       );

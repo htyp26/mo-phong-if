@@ -5,14 +5,18 @@ import {
   ComparisonOp,
   CompiledProgramSimulation,
   ConditionOverride,
+  CustomSubLessonId,
   FlowEdge,
   FlowNode,
   LogicCombinator,
+  LogicalSubLessonId,
   MemoryVarSnapshot,
   ScenarioDefinition,
   ScenarioId,
+  ScenarioPreset,
   SubExpressionResult,
   TraceStep,
+  VariableDefinition,
   VariableValue,
   VariableValuesMap,
 } from '../types/simulation';
@@ -136,10 +140,11 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: 'if_elif_else',
     stageNumber: '03',
     shortTitle: 'if - elif - else',
-    title: 'Chuỗi rẽ nhánh nhiều bậc — Xếp loại học lực',
+    isExtension: true,
+    title: 'Mở rộng: Chuỗi rẽ nhánh nhiều bậc — Xếp loại học lực',
     problemStatement:
       'Cho điểm trung bình (diem). Xếp loại học lực từ cao xuống thấp: từ 8.5 trở lên đạt "Giỏi", từ 6.5 đạt "Khá", từ 5.0 đạt "Trung bình", dưới mức đó là "Chưa đạt".',
-    conceptFocus: 'Kiểm tra tuần tự từ trên xuống và dừng ngay tại nhánh Đúng đầu tiên',
+    conceptFocus: 'Mở rộng: Kiểm tra tuần tự từ trên xuống và dừng ngay tại nhánh Đúng đầu tiên',
     summary:
       'Python đánh giá từng điều kiện từ trên xuống dưới. Ngay khi gặp điều kiện đầu tiên cho kết quả True, nhánh đó chạy và toàn bộ các elif/else còn lại bị bỏ qua.',
     variables: [
@@ -221,10 +226,11 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: 'nested_if',
     stageNumber: '04',
     shortTitle: 'if lồng nhau',
-    title: 'Rẽ nhánh lồng nhau (Nested if) — Miễn phí giao hàng',
+    isExtension: true,
+    title: 'Mở rộng: Rẽ nhánh lồng nhau (Nested if) — Miễn phí giao hàng',
     problemStatement:
       'Cho đơn hàng (don_hang) và thẻ thành viên (la_thanh_vien). Nếu đơn từ 300k trở lên: có thẻ thành viên được miễn phí ship (0đ), không có thẻ phí 15k; đơn dưới 300k phí 30k.',
-    conceptFocus: 'Thụt lề nhiều cấp: Điều kiện bên trong chỉ được xét khi nhánh ngoài Đúng',
+    conceptFocus: 'Mở rộng: Điều kiện bên trong chỉ được xét khi nhánh ngoài Đúng',
     summary:
       'Một câu lệnh if có thể nằm bên trong khối if hoặc else khác. Độ sâu thụt lề (4 hoặc 8 dấu cách) quyết định khối lệnh thuộc về nhánh nào.',
     variables: [
@@ -285,71 +291,63 @@ export const SCENARIOS: ScenarioDefinition[] = [
     id: 'logical_ops',
     stageNumber: '05',
     shortTitle: 'and / or / not',
-    title: 'Điều kiện kết hợp (and / or) — Kiểm tra vào rạp phim',
+    title: 'Biểu thức logic (and / or / not) — 3 bài thực hành',
     problemStatement:
-      'Kiểm tra quyền vào rạp phim: Khách bắt buộc phải đã mua vé (co_ve = True) VÀ thỏa điều kiện (tuổi >= 18 hoặc đi cùng người lớn).',
-    conceptFocus: 'Phân tích từng vế biểu thức logic trước khi gộp thành True / False cuối cùng',
+      'Bài 1 (Toán tử and): Học sinh được vào CLB Tin học khi đồng thời thỏa CẢ HAI điều kiện: diem_tin >= 8.0 VÀ cham_hoc == True.',
+    conceptFocus: 'Phân tích từng phép toán logic and, or, not qua 3 tình huống thực tế',
     summary:
-      'Kết hợp nhiều phép so sánh bằng and (đúng khi cả hai cùng đúng) hoặc or (đúng khi ít nhất một vế đúng). Bạn có thể đổi toán tử giữa and và or để xem sự khác biệt.',
-    supportsLogicToggle: true,
+      'Chọn lần lượt 3 bài (and, or, not) ngay bên dưới để quan sát cách Python kết hợp hoặc phủ định biểu thức điều kiện.',
     variables: [
       {
-        name: 'tuoi',
-        label: 'Độ tuổi (tuoi)',
-        type: 'int',
-        min: 10,
-        max: 25,
-        step: 1,
-        unit: 'tuổi',
-        defaultValue: 16,
-        description: 'Tuổi của khán giả xem phim 18+.',
+        name: 'diem_tin',
+        label: 'Điểm Tin học (diem_tin)',
+        type: 'float',
+        min: 0,
+        max: 10,
+        step: 0.5,
+        unit: 'đ',
+        defaultValue: 8.5,
+        description: 'Điểm tổng kết môn Tin học.',
       },
       {
-        name: 'di_cung_nguoi_lon',
-        label: 'Có người lớn đi cùng (di_cung_nguoi_lon)',
+        name: 'cham_hoc',
+        label: 'Chăm học (cham_hoc)',
         type: 'bool',
         defaultValue: true,
-        description: 'Phụ huynh hoặc người giám hộ đi kèm.',
-      },
-      {
-        name: 'co_ve',
-        label: 'Đã mua vé (co_ve)',
-        type: 'bool',
-        defaultValue: true,
-        description: 'Trạng thái sở hữu vé hợp lệ.',
+        description: 'Thái độ học tập tích cực trên lớp.',
       },
     ],
     defaultConditions: [
       {
-        id: 'c_age',
-        label: 'Độ tuổi quy định',
-        variable: 'tuoi',
+        id: 'c_tin',
+        label: 'Ngưỡng điểm Tin học',
+        variable: 'diem_tin',
         op: '>=',
-        threshold: 18,
-        minThreshold: 13,
-        maxThreshold: 21,
-        stepThreshold: 1,
-        unit: 'tuổi',
+        threshold: 8.0,
+        minThreshold: 5.0,
+        maxThreshold: 9.5,
+        stepThreshold: 0.5,
+        unit: 'đ',
       },
     ],
     presets: [
       {
-        id: 'teen_with_parent',
-        label: '16 tuổi + Người lớn + Có vé',
-        note: 'Vế (tuoi >= 18 or di_cung) Đúng nhờ or',
-        values: { tuoi: 16, di_cung_nguoi_lon: true, co_ve: true },
+        id: 'and_both_true',
+        label: '8.5đ + Chăm học (Đạt)',
+        note: 'Cả 2 vế Đúng → Đủ điều kiện vào CLB',
+        values: { diem_tin: 8.5, cham_hoc: true },
       },
       {
-        id: 'adult_no_ticket',
-        label: '20 tuổi + Không có vé',
-        note: 'Đủ tuổi nhưng and co_ve bị Sai',
-        values: { tuoi: 20, di_cung_nguoi_lon: false, co_ve: false },
+        id: 'and_one_false',
+        label: '9.0đ + Chưa chăm (Trượt)',
+        note: 'Chỉ 1 vế Đúng → and cho kết quả False',
+        values: { diem_tin: 9.0, cham_hoc: false },
       },
       {
-        id: 'teen_alone',
-        label: '15 tuổi + Đi một mình + Có vé',
-        note: 'Cả 2 vế trong ngoặc đều Sai',
-        values: { tuoi: 15, di_cung_nguoi_lon: false, co_ve: true },
+        id: 'and_score_low',
+        label: '7.0đ + Chăm học (Trượt)',
+        note: 'Vế điểm Sai → and cho kết quả False',
+        values: { diem_tin: 7.0, cham_hoc: true },
       },
     ],
   },
@@ -476,12 +474,437 @@ function cloneSnapshots(mem: Record<string, string | number | boolean>): MemoryV
   }));
 }
 
+export interface LogicalSubLessonMeta {
+  id: LogicalSubLessonId;
+  shortLabel: string;
+  opTag: 'and' | 'or' | 'not';
+  problemStatement: string;
+  variables: VariableDefinition[];
+  defaultConditions: ConditionOverride[];
+  presets: ScenarioPreset[];
+}
+
+export const LOGICAL_SUB_LESSONS: LogicalSubLessonMeta[] = [
+  {
+    id: 'logic_and',
+    shortLabel: 'Bài 1: Toán tử and',
+    opTag: 'and',
+    problemStatement:
+      'Bài 1 (Toán tử and): Học sinh được vào CLB Tin học khi đồng thời thỏa CẢ HAI điều kiện: diem_tin >= 8.0 VÀ cham_hoc == True.',
+    variables: [
+      {
+        name: 'diem_tin',
+        label: 'Điểm Tin học (diem_tin)',
+        type: 'float',
+        min: 0,
+        max: 10,
+        step: 0.5,
+        unit: 'đ',
+        defaultValue: 8.5,
+        description: 'Điểm tổng kết môn Tin học.',
+      },
+      {
+        name: 'cham_hoc',
+        label: 'Chăm học (cham_hoc)',
+        type: 'bool',
+        defaultValue: true,
+        description: 'Thái độ học tập tích cực trên lớp.',
+      },
+    ],
+    defaultConditions: [
+      {
+        id: 'c_tin',
+        label: 'Ngưỡng điểm Tin học',
+        variable: 'diem_tin',
+        op: '>=',
+        threshold: 8.0,
+        minThreshold: 5.0,
+        maxThreshold: 9.5,
+        stepThreshold: 0.5,
+        unit: 'đ',
+      },
+    ],
+    presets: [
+      {
+        id: 'and_both_true',
+        label: '8.5đ + Chăm học (Đạt)',
+        note: 'Cả 2 vế Đúng → Đủ điều kiện vào CLB',
+        values: { diem_tin: 8.5, cham_hoc: true },
+      },
+      {
+        id: 'and_one_false',
+        label: '9.0đ + Chưa chăm (Trượt)',
+        note: 'Chỉ 1 vế Đúng → and cho kết quả False',
+        values: { diem_tin: 9.0, cham_hoc: false },
+      },
+      {
+        id: 'and_score_low',
+        label: '7.0đ + Chăm học (Trượt)',
+        note: 'Vế điểm Sai → and cho kết quả False',
+        values: { diem_tin: 7.0, cham_hoc: true },
+      },
+    ],
+  },
+  {
+    id: 'logic_or',
+    shortLabel: 'Bài 2: Toán tử or',
+    opTag: 'or',
+    problemStatement:
+      'Bài 2 (Toán tử or): Khán giả được vào rạp phim 18+ khi thỏa ÍT NHẤT MỘT điều kiện: tuoi >= 18 HOẶC có người lớn đi cùng (di_cung_nguoi_lon == True).',
+    variables: [
+      {
+        name: 'tuoi',
+        label: 'Độ tuổi (tuoi)',
+        type: 'int',
+        min: 10,
+        max: 25,
+        step: 1,
+        unit: 'tuổi',
+        defaultValue: 15,
+        description: 'Tuổi của khán giả xem phim.',
+      },
+      {
+        name: 'di_cung_nguoi_lon',
+        label: 'Có người lớn đi cùng (di_cung_nguoi_lon)',
+        type: 'bool',
+        defaultValue: true,
+        description: 'Phụ huynh hoặc người giám hộ đi kèm.',
+      },
+    ],
+    defaultConditions: [
+      {
+        id: 'c_age_or',
+        label: 'Độ tuổi quy định',
+        variable: 'tuoi',
+        op: '>=',
+        threshold: 18,
+        minThreshold: 13,
+        maxThreshold: 21,
+        stepThreshold: 1,
+        unit: 'tuổi',
+      },
+    ],
+    presets: [
+      {
+        id: 'or_parent',
+        label: '15 tuổi + Người lớn (Vào rạp)',
+        note: 'Vế tuoi Sai nhưng di_cung Đúng → or trả về True',
+        values: { tuoi: 15, di_cung_nguoi_lon: true },
+      },
+      {
+        id: 'or_adult',
+        label: '20 tuổi + Đi một mình (Vào rạp)',
+        note: 'Vế tuoi Đúng → or trả về True',
+        values: { tuoi: 20, di_cung_nguoi_lon: false },
+      },
+      {
+        id: 'or_both_false',
+        label: '15 tuổi + Đi một mình (Từ chối)',
+        note: 'Cả 2 vế đều Sai → or trả về False',
+        values: { tuoi: 15, di_cung_nguoi_lon: false },
+      },
+    ],
+  },
+  {
+    id: 'logic_not',
+    shortLabel: 'Bài 3: Toán tử not',
+    opTag: 'not',
+    problemStatement:
+      'Bài 3 (Toán tử not): Cho trạng thái khóa tài khoản (bi_khoa). Nếu KHÔNG bị khóa (not bi_khoa cho kết quả True) thì đăng nhập thành công; ngược lại báo tài khoản đang bị khóa.',
+    variables: [
+      {
+        name: 'bi_khoa',
+        label: 'Tài khoản bị khóa (bi_khoa)',
+        type: 'bool',
+        defaultValue: false,
+        description: 'Trạng thái tài khoản đang bị khóa hay không.',
+      },
+    ],
+    defaultConditions: [],
+    presets: [
+      {
+        id: 'not_unlocked',
+        label: 'bi_khoa = False (Mở khóa)',
+        note: 'not False → True → Đăng nhập thành công',
+        values: { bi_khoa: false },
+      },
+      {
+        id: 'not_locked',
+        label: 'bi_khoa = True (Bị khóa)',
+        note: 'not True → False → Tài khoản bị khóa',
+        values: { bi_khoa: true },
+      },
+    ],
+  },
+];
+
+export function getLogicalSubLesson(id: LogicalSubLessonId): LogicalSubLessonMeta {
+  return LOGICAL_SUB_LESSONS.find((item) => item.id === id) ?? LOGICAL_SUB_LESSONS[0];
+}
+
+export interface CustomSubLessonMeta {
+  id: CustomSubLessonId;
+  shortLabel: string;
+  midKind: 'compare' | 'binary_logic' | 'unary_not';
+  midPlaceholder: string;
+  variableName: string;
+  secondVariableName?: string;
+  resultVarName: string;
+  recommendedOp: ComparisonOp;
+  recommendedLogicOp: LogicCombinator;
+  recommendedSlots: {
+    slot_if: string;
+    slot_mid: string;
+    slot_tail: string;
+  };
+  logicReminder: string;
+  problemStatement: string;
+  variables: VariableDefinition[];
+  defaultConditions: ConditionOverride[];
+  presets: ScenarioPreset[];
+}
+
+export const CUSTOM_SUB_LESSONS: CustomSubLessonMeta[] = [
+  {
+    id: 'custom_score',
+    shortLabel: 'Ví dụ 1: if - else đơn giản',
+    midKind: 'compare',
+    midPlaceholder: 'so sánh',
+    variableName: 'diem',
+    resultVarName: 'ket_qua',
+    recommendedOp: '>=',
+    recommendedLogicOp: 'and',
+    recommendedSlots: {
+      slot_if: 'if',
+      slot_mid: '>=',
+      slot_tail: 'else',
+    },
+    logicReminder:
+      'Đề bài yêu cầu từ 5.0 trở lên (diem >= 5.0) mới Đạt — hãy thử đổi sang ">=" để đối chiếu kết quả.',
+    problemStatement:
+      'Ví dụ 1 (if - else đơn giản): Cho điểm kiểm tra (diem). Nếu diem >= 5.0 thì xếp loại "Đạt", ngược lại xếp loại "Chưa đạt" và in kết quả.',
+    variables: [
+      {
+        name: 'diem',
+        label: 'Điểm kiểm tra (diem)',
+        type: 'float',
+        min: 0,
+        max: 10,
+        step: 0.5,
+        unit: 'đ',
+        defaultValue: 6.5,
+        description: 'Điểm kiểm tra của học sinh (từ 0.0 đến 10.0).',
+      },
+    ],
+    defaultConditions: [
+      {
+        id: 'c_diem',
+        label: 'Ngưỡng điểm đạt',
+        variable: 'diem',
+        op: '>=',
+        threshold: 5.0,
+        minThreshold: 1.0,
+        maxThreshold: 9.0,
+        stepThreshold: 0.5,
+      },
+    ],
+    presets: [
+      {
+        id: 'pass_score',
+        label: '6.5 điểm (Đạt)',
+        note: 'Điều kiện Đúng → đi vào nhánh if ("Đạt")',
+        values: { diem: 6.5 },
+      },
+      {
+        id: 'border_score',
+        label: '5.0 điểm (Vừa đủ Đạt)',
+        note: 'Thử nghiệm giá trị biên (>= vs >)',
+        values: { diem: 5.0 },
+      },
+      {
+        id: 'fail_score',
+        label: '3.5 điểm (Chưa đạt)',
+        note: 'Điều kiện Sai → đi vào nhánh else ("Chưa đạt")',
+        values: { diem: 3.5 },
+      },
+    ],
+  },
+  {
+    id: 'custom_and_or',
+    shortLabel: 'Ví dụ 2: if - else có and / or',
+    midKind: 'binary_logic',
+    midPlaceholder: 'and / or',
+    variableName: 'diem_tb',
+    secondVariableName: 'hanh_kiem_tot',
+    resultVarName: 'ket_qua',
+    recommendedOp: '>=',
+    recommendedLogicOp: 'and',
+    recommendedSlots: {
+      slot_if: 'if',
+      slot_mid: 'and',
+      slot_tail: 'else',
+    },
+    logicReminder:
+      'Đề bài yêu cầu thỏa ĐỒNG THỜI cả điểm trung bình và hạnh kiểm tốt — hãy thử so sánh kết quả khi đổi giữa "and" và "or"!',
+    problemStatement:
+      'Ví dụ 2 (if - else có and / or): Xét khen thưởng cuối kỳ. Nếu diem_tb >= 8.0 VÀ hanh_kiem_tot đều Đúng (dùng and) thì "Được khen thưởng", ngược lại "Chưa đủ điều kiện".',
+    variables: [
+      {
+        name: 'diem_tb',
+        label: 'Điểm trung bình (diem_tb)',
+        type: 'float',
+        min: 0,
+        max: 10,
+        step: 0.5,
+        unit: 'đ',
+        defaultValue: 8.5,
+        description: 'Điểm trung bình học kỳ của học sinh.',
+      },
+      {
+        name: 'hanh_kiem_tot',
+        label: 'Hạnh kiểm tốt (hanh_kiem_tot)',
+        type: 'bool',
+        defaultValue: true,
+        description: 'Đạt xếp loại hạnh kiểm Tốt hay không.',
+      },
+    ],
+    defaultConditions: [
+      {
+        id: 'c_tb',
+        label: 'Ngưỡng điểm khen thưởng',
+        variable: 'diem_tb',
+        op: '>=',
+        threshold: 8.0,
+        minThreshold: 6.5,
+        maxThreshold: 9.5,
+        stepThreshold: 0.5,
+      },
+    ],
+    presets: [
+      {
+        id: 'both_ok',
+        label: '8.5đ + Hạnh kiểm Tốt',
+        note: 'Cả 2 điều kiện Đúng → Được khen thưởng',
+        values: { diem_tb: 8.5, hanh_kiem_tot: true },
+      },
+      {
+        id: 'score_only',
+        label: '9.0đ + Chưa đạt HK Tốt',
+        note: 'Thử nghiệm sự khác nhau giữa and (Sai) và or (Đúng)!',
+        values: { diem_tb: 9.0, hanh_kiem_tot: false },
+      },
+      {
+        id: 'neither_ok',
+        label: '7.0đ + Chưa đạt HK Tốt',
+        note: 'Cả 2 điều kiện Sai → luôn vào nhánh else',
+        values: { diem_tb: 7.0, hanh_kiem_tot: false },
+      },
+    ],
+  },
+  {
+    id: 'custom_not',
+    shortLabel: 'Ví dụ 3: if - else có not',
+    midKind: 'unary_not',
+    midPlaceholder: 'toán tử',
+    variableName: 'het_ve',
+    resultVarName: 'trang_thai',
+    recommendedOp: '==',
+    recommendedLogicOp: 'and',
+    recommendedSlots: {
+      slot_if: 'if',
+      slot_mid: 'not',
+      slot_tail: 'else',
+    },
+    logicReminder:
+      'Toán tử phủ định "not" đảo ngược giá trị True/False của biến het_ve.',
+    problemStatement:
+      'Ví dụ 3 (if - else có not): Kiểm tra đặt vé xem phim qua biến het_ve. Nếu CHƯA hết vé (not het_ve là True) thì gán trang_thai = "Đặt vé thành công", ngược lại gán "Đã hết vé".',
+    variables: [
+      {
+        name: 'het_ve',
+        label: 'Trạng thái hết vé (het_ve)',
+        type: 'bool',
+        defaultValue: false,
+        description: 'True nếu suất chiếu đã hết vé, False nếu vẫn còn vé.',
+      },
+    ],
+    defaultConditions: [],
+    presets: [
+      {
+        id: 'ticket_available',
+        label: 'het_ve = False (Còn vé)',
+        note: 'not False → True → Đặt vé thành công',
+        values: { het_ve: false },
+      },
+      {
+        id: 'ticket_sold_out',
+        label: 'het_ve = True (Hết vé)',
+        note: 'not True → False → Đã hết vé',
+        values: { het_ve: true },
+      },
+    ],
+  },
+];
+
+export function getCustomSubLesson(id: CustomSubLessonId): CustomSubLessonMeta {
+  return CUSTOM_SUB_LESSONS.find((item) => item.id === id) ?? CUSTOM_SUB_LESSONS[0];
+}
+
+export function createIdleStep(sim: CompiledProgramSimulation): TraceStep {
+  const nodeStates: Record<string, BranchVisualState> = {};
+  const edgeStates: Record<string, 'idle' | 'taken' | 'untaken'> = {};
+  for (const n of sim.flowNodes) {
+    nodeStates[n.id] = 'idle';
+  }
+  for (const e of sim.flowEdges) {
+    edgeStates[e.id] = 'idle';
+  }
+  return {
+    stepIndex: -1,
+    kind: 'start',
+    lineIndex: -1,
+    nodeId: '',
+    title: 'Sẵn sàng chạy mô phỏng',
+    explanation:
+      'Quan sát đề bài và mã nguồn, chỉnh giá trị biến nếu muốn rồi bấm "Chạy từng bước" hoặc "Tự động chạy" để bắt đầu chạy từ khối Bắt đầu.',
+    variablesSnapshot: [],
+    consoleSnapshot: [],
+    lineEvaluationBadges: {},
+    nodeStates,
+    edgeStates,
+    skippedLines: [],
+    executedLines: [],
+  };
+}
+
 export function compileScenarioSimulation(
   scenario: ScenarioDefinition,
   rawValues: VariableValuesMap,
   conditionOverrides: ConditionOverride[],
-  logicCombinator: LogicCombinator = 'and'
+  logicCombinator: LogicCombinator = 'and',
+  logicalSubId: LogicalSubLessonId = 'logic_and',
+  customSubId: CustomSubLessonId = 'custom_score'
 ): CompiledProgramSimulation {
+  if (scenario.id === 'logical_ops') {
+    const subMeta = getLogicalSubLesson(logicalSubId);
+    const values: VariableValuesMap = {};
+    for (const v of subMeta.variables) {
+      values[v.name] = rawValues[v.name] !== undefined ? rawValues[v.name] : v.defaultValue;
+    }
+    const conds = conditionOverrides.length ? conditionOverrides : subMeta.defaultConditions;
+    return buildLogicalOps(scenario, values, conds, logicalSubId);
+  }
+
+  if (scenario.id === 'custom_builder') {
+    const subMeta = getCustomSubLesson(customSubId);
+    const values: VariableValuesMap = {};
+    for (const v of subMeta.variables) {
+      values[v.name] = rawValues[v.name] !== undefined ? rawValues[v.name] : v.defaultValue;
+    }
+    const conds = conditionOverrides.length ? conditionOverrides : subMeta.defaultConditions;
+    return buildCustomBuilder(scenario, values, conds, customSubId, logicCombinator);
+  }
+
   // Normalize values with defaults
   const values: VariableValuesMap = {};
   for (const v of scenario.variables) {
@@ -499,13 +922,7 @@ export function compileScenarioSimulation(
   if (scenario.id === 'if_elif_else') {
     return buildIfElifElse(scenario, values, conds);
   }
-  if (scenario.id === 'nested_if') {
-    return buildNestedIf(scenario, values, conds[0]);
-  }
-  if (scenario.id === 'logical_ops') {
-    return buildLogicalOps(scenario, values, conds[0], logicCombinator);
-  }
-  return buildCustomBuilder(scenario, values, conds, logicCombinator);
+  return buildNestedIf(scenario, values, conds[0]);
 }
 
 // Helper to advance trace steps cleanly
@@ -548,7 +965,9 @@ class TraceRecorder {
       | 'executedLines'
     >
   ) {
-    this.executedLines.add(partial.lineIndex);
+    if (partial.lineIndex >= 0) {
+      this.executedLines.add(partial.lineIndex);
+    }
     this.steps.push({
       ...partial,
       stepIndex: this.steps.length,
@@ -695,6 +1114,13 @@ function buildSingleIf(
 
   const rec = new TraceRecorder(flowNodes.map((n) => n.id), flowEdges.map((e) => e.id));
   rec.nodeStates.start = 'taken';
+  rec.pushStep({
+    kind: 'start',
+    lineIndex: -1,
+    nodeId: 'start',
+    title: 'Bắt đầu chương trình',
+    explanation: 'Luồng thực thi bắt đầu tại khối Bắt đầu và đi xuống lệnh khởi tạo biến.',
+  });
 
   rec.mem.nhiet_do = temp;
   rec.edgeStates.e_start = 'taken';
@@ -782,6 +1208,14 @@ function buildSingleIf(
 
   rec.edgeStates.e_end = 'taken';
   rec.nodeStates.end = 'taken';
+  rec.pushStep({
+    kind: 'finish',
+    lineIndex: -1,
+    nodeId: 'end',
+    edgeIdFromPrev: 'e_end',
+    title: 'Kết thúc chương trình',
+    explanation: 'Đã hoàn thành toàn bộ luồng thực thi và dừng tại khối Kết thúc.',
+  });
 
   return {
     scenario,
@@ -957,6 +1391,14 @@ function buildIfElse(
 
   const rec = new TraceRecorder(flowNodes.map((n) => n.id), flowEdges.map((e) => e.id));
   rec.nodeStates.start = 'taken';
+  rec.pushStep({
+    kind: 'start',
+    lineIndex: -1,
+    nodeId: 'start',
+    title: 'Bắt đầu chương trình',
+    explanation: 'Luồng thực thi bắt đầu tại khối Bắt đầu và đi vào lệnh gán biến tuoi.',
+  });
+
   rec.mem.tuoi = tuoi;
   rec.edgeStates.e_start = 'taken';
   rec.nodeStates.assign = 'taken';
@@ -1067,6 +1509,14 @@ function buildIfElse(
 
   rec.edgeStates.e_end = 'taken';
   rec.nodeStates.end = 'taken';
+  rec.pushStep({
+    kind: 'finish',
+    lineIndex: -1,
+    nodeId: 'end',
+    edgeIdFromPrev: 'e_end',
+    title: 'Kết thúc chương trình',
+    explanation: 'Đã hoàn thành cấu trúc if - else và dừng tại khối Kết thúc.',
+  });
 
   return {
     scenario,
@@ -1348,6 +1798,14 @@ function buildIfElifElse(
 
   const rec = new TraceRecorder(flowNodes.map((n) => n.id), flowEdges.map((e) => e.id));
   rec.nodeStates.start = 'taken';
+  rec.pushStep({
+    kind: 'start',
+    lineIndex: -1,
+    nodeId: 'start',
+    title: 'Bắt đầu chương trình',
+    explanation: 'Luồng thực thi bắt đầu tại khối Bắt đầu trước khi gán biến diem.',
+  });
+
   rec.mem.diem = diem;
   rec.edgeStates.e_start = 'taken';
   rec.nodeStates.assign = 'taken';
@@ -1535,6 +1993,14 @@ function buildIfElifElse(
 
   rec.edgeStates.e_end = 'taken';
   rec.nodeStates.end = 'taken';
+  rec.pushStep({
+    kind: 'finish',
+    lineIndex: -1,
+    nodeId: 'end',
+    edgeIdFromPrev: 'e_end',
+    title: 'Kết thúc chương trình',
+    explanation: 'Đã hoàn thành chuỗi kiểm tra if - elif - else và dừng tại khối Kết thúc.',
+  });
 
   return {
     scenario,
@@ -1764,6 +2230,14 @@ function buildNestedIf(
 
   const rec = new TraceRecorder(flowNodes.map((n) => n.id), flowEdges.map((e) => e.id));
   rec.nodeStates.start = 'taken';
+  rec.pushStep({
+    kind: 'start',
+    lineIndex: -1,
+    nodeId: 'start',
+    title: 'Bắt đầu chương trình',
+    explanation: 'Luồng thực thi bắt đầu tại khối Bắt đầu và đi vào phần khởi tạo dữ liệu.',
+  });
+
   rec.mem.don_hang = donHang;
   rec.edgeStates.e_start = 'taken';
   rec.nodeStates.assign = 'taken';
@@ -1919,6 +2393,14 @@ function buildNestedIf(
 
   rec.edgeStates.e_end = 'taken';
   rec.nodeStates.end = 'taken';
+  rec.pushStep({
+    kind: 'finish',
+    lineIndex: -1,
+    nodeId: 'end',
+    edgeIdFromPrev: 'e_end',
+    title: 'Kết thúc chương trình',
+    explanation: 'Đã hoàn thành cấu trúc if lồng nhau và dừng tại khối Kết thúc.',
+  });
 
   return {
     scenario,
@@ -1936,21 +2418,538 @@ function buildNestedIf(
 }
 
 /* ============================================================
-   5. LOGICAL OPERATORS (and / or / not)
+   5. LOGICAL OPERATORS (3 sub-lessons: and / or / not)
    ============================================================ */
 function buildLogicalOps(
   scenario: ScenarioDefinition,
   values: VariableValuesMap,
-  c1: ConditionOverride,
-  combinator: LogicCombinator
+  conds: ConditionOverride[],
+  subLessonId: LogicalSubLessonId
 ): CompiledProgramSimulation {
-  const tuoi = Number(values.tuoi);
-  const diCung = Boolean(values.di_cung_nguoi_lon);
-  const coVe = Boolean(values.co_ve);
+  if (subLessonId === 'logic_not') {
+    const biKhoa = Boolean(values.bi_khoa);
+    const finalCond = !biKhoa;
 
+    const lines: CodeLine[] = [
+      makeLine(1, 0, [
+        { text: 'bi_khoa', kind: 'var' },
+        { text: ' = ', kind: 'operator' },
+        { text: formatPyValue(biKhoa), kind: 'bool' },
+      ], { nodeId: 'assign' }),
+      makeLine(2, 0, [
+        { text: 'if ', kind: 'keyword' },
+        { text: 'not ', kind: 'keyword' },
+        { text: 'bi_khoa', kind: 'var' },
+        { text: ':', kind: 'punct' },
+      ], { nodeId: 'cond_1', isConditionLine: true }),
+      makeLine(3, 1, [
+        { text: 'print', kind: 'func' },
+        { text: '(', kind: 'punct' },
+        { text: '"Đăng nhập thành công!"', kind: 'string' },
+        { text: ')', kind: 'punct' },
+      ], { nodeId: 'act_true' }),
+      makeLine(4, 0, [
+        { text: 'else', kind: 'keyword' },
+        { text: ':', kind: 'punct' },
+      ], { nodeId: 'act_else', isElseLine: true }),
+      makeLine(5, 1, [
+        { text: 'print', kind: 'func' },
+        { text: '(', kind: 'punct' },
+        { text: '"Tài khoản đang bị khóa"', kind: 'string' },
+        { text: ')', kind: 'punct' },
+      ], { nodeId: 'act_else' }),
+    ];
+
+    const flowNodes: FlowNode[] = [
+      { id: 'start', kind: 'start', label: 'Bắt đầu', x: 215, y: 12, width: 130, height: 34 },
+      {
+        id: 'assign',
+        kind: 'assign',
+        label: `bi_khoa = ${formatPyValue(biKhoa)}`,
+        x: 165,
+        y: 74,
+        width: 230,
+        height: 44,
+        lineIndex: 0,
+      },
+      {
+        id: 'cond_1',
+        kind: 'decision',
+        label: 'not bi_khoa?',
+        sublabel: `not ${formatPyValue(biKhoa)} → ${formatPyValue(finalCond)}`,
+        x: 150,
+        y: 150,
+        width: 260,
+        height: 76,
+        lineIndex: 1,
+      },
+      {
+        id: 'act_true',
+        kind: 'action',
+        label: 'Nhánh if (Đúng)',
+        sublabel: 'In: "Đăng nhập thành công!"',
+        x: 332,
+        y: 264,
+        width: 226,
+        height: 54,
+        lineIndex: 2,
+      },
+      {
+        id: 'act_else',
+        kind: 'action',
+        label: 'Nhánh else (Sai)',
+        sublabel: 'In: "Tài khoản đang bị khóa"',
+        x: 18,
+        y: 264,
+        width: 226,
+        height: 54,
+        lineIndex: 4,
+      },
+      { id: 'end', kind: 'end', label: 'Kết thúc', x: 215, y: 356, width: 130, height: 34 },
+    ];
+
+    const flowEdges: FlowEdge[] = [
+      { id: 'e_start', from: 'start', to: 'assign', edgeType: 'next', pathD: 'M 280 46 L 280 74' },
+      { id: 'e_assign', from: 'assign', to: 'cond_1', edgeType: 'next', pathD: 'M 280 118 L 280 150' },
+      {
+        id: 'e_true',
+        from: 'cond_1',
+        to: 'act_true',
+        label: 'Đúng',
+        edgeType: 'true',
+        pathD: 'M 410 188 L 445 188 L 445 264',
+        labelPos: { x: 432, y: 174 },
+      },
+      {
+        id: 'e_false',
+        from: 'cond_1',
+        to: 'act_else',
+        label: 'Sai',
+        edgeType: 'false',
+        pathD: 'M 150 188 L 131 188 L 131 264',
+        labelPos: { x: 138, y: 174 },
+      },
+      {
+        id: 'e_t_end',
+        from: 'act_true',
+        to: 'end',
+        edgeType: 'next',
+        pathD: 'M 445 318 L 445 373 L 345 373',
+      },
+      {
+        id: 'e_f_end',
+        from: 'act_else',
+        to: 'end',
+        edgeType: 'next',
+        pathD: 'M 131 318 L 131 373 L 215 373',
+      },
+    ];
+
+    const subEvaluations: SubExpressionResult[] = [
+      {
+        id: 'sub1',
+        expression: 'bi_khoa',
+        substituted: formatPyValue(biKhoa),
+        result: biKhoa,
+      },
+      {
+        id: 'sub2',
+        expression: 'not bi_khoa',
+        substituted: `not ${formatPyValue(biKhoa)}`,
+        result: finalCond,
+      },
+    ];
+
+    const rec = new TraceRecorder(flowNodes.map((n) => n.id), flowEdges.map((e) => e.id));
+    rec.nodeStates.start = 'taken';
+    rec.pushStep({
+      kind: 'start',
+      lineIndex: -1,
+      nodeId: 'start',
+      title: 'Bắt đầu chương trình',
+      explanation: 'Luồng thực thi bắt đầu tại khối Bắt đầu cho bài toán toán tử not.',
+    });
+
+    rec.edgeStates.e_start = 'taken';
+    rec.nodeStates.assign = 'taken';
+    rec.mem.bi_khoa = biKhoa;
+    rec.pushStep({
+      kind: 'assign',
+      lineIndex: 0,
+      nodeId: 'assign',
+      edgeIdFromPrev: 'e_start',
+      title: 'Gán biến bi_khoa',
+      explanation: `Đặt bi_khoa = ${formatPyValue(biKhoa)}.`,
+      changedVar: 'bi_khoa',
+    });
+
+    rec.edgeStates.e_assign = 'taken';
+    rec.nodeStates.cond_1 = finalCond ? 'taken' : 'false';
+    rec.evaluatedCount += 1;
+    rec.badges[1] = {
+      text: `not ${formatPyValue(biKhoa)} → ${finalCond ? 'Đúng' : 'Sai'}`,
+      result: finalCond,
+    };
+    rec.pushStep({
+      kind: 'eval_cond',
+      lineIndex: 1,
+      nodeId: 'cond_1',
+      edgeIdFromPrev: 'e_assign',
+      title: 'Đảo ngược giá trị logic với toán tử not',
+      explanation: finalCond
+        ? 'Vì bi_khoa là False nên not False trả về True (Đúng) → Cho phép đăng nhập.'
+        : 'Vì bi_khoa là True nên not True trả về False (Sai) → Chuyển sang nhánh else.',
+      expression: 'not bi_khoa',
+      substituted: `not ${formatPyValue(biKhoa)}`,
+      condResult: finalCond,
+      subEvaluations,
+    });
+
+    if (finalCond) {
+      rec.edgeStates.e_true = 'taken';
+      rec.edgeStates.e_false = 'untaken';
+      rec.edgeStates.e_f_end = 'untaken';
+      rec.markSkippedNodes(['act_else'], [3, 4]);
+      rec.nodeStates.act_true = 'taken';
+      rec.consoleOut.push('Đăng nhập thành công!');
+      rec.pushStep({
+        kind: 'exec_stmt',
+        lineIndex: 2,
+        nodeId: 'act_true',
+        edgeIdFromPrev: 'e_true',
+        title: 'Cho phép đăng nhập',
+        explanation: 'not bi_khoa cho kết quả True nên chạy lệnh in trong nhánh if.',
+      });
+      rec.edgeStates.e_t_end = 'taken';
+    } else {
+      rec.edgeStates.e_false = 'taken';
+      rec.edgeStates.e_true = 'untaken';
+      rec.edgeStates.e_t_end = 'untaken';
+      rec.markSkippedNodes(['act_true'], [2]);
+      rec.nodeStates.act_else = 'taken';
+      rec.pushStep({
+        kind: 'enter_else',
+        lineIndex: 3,
+        nodeId: 'act_else',
+        edgeIdFromPrev: 'e_false',
+        title: 'Vào nhánh else',
+        explanation: 'not True cho giá trị False nên rẽ sang nhánh else.',
+      });
+      rec.consoleOut.push('Tài khoản đang bị khóa');
+      rec.pushStep({
+        kind: 'exec_stmt',
+        lineIndex: 4,
+        nodeId: 'act_else',
+        title: 'Thông báo tài khoản bị khóa',
+        explanation: 'In thông báo tài khoản đang bị khóa.',
+      });
+      rec.edgeStates.e_f_end = 'taken';
+    }
+
+    rec.nodeStates.end = 'taken';
+    rec.pushStep({
+      kind: 'finish',
+      lineIndex: -1,
+      nodeId: 'end',
+      edgeIdFromPrev: finalCond ? 'e_t_end' : 'e_f_end',
+      title: 'Kết thúc chương trình',
+      explanation: 'Hoàn tất kiểm tra toán tử not và dừng tại khối Kết thúc.',
+    });
+
+    return {
+      scenario,
+      lines,
+      flowNodes,
+      flowEdges,
+      svgWidth: 575,
+      svgHeight: 404,
+      trace: rec.steps,
+      finalConsole: [...rec.consoleOut],
+      finalBranchLabel: finalCond ? 'Nhánh if (Đăng nhập thành công)' : 'Nhánh else (Bị khóa)',
+      evaluatedConditionsCount: rec.evaluatedCount,
+      skippedBranchesCount: 1,
+    };
+  }
+
+  if (subLessonId === 'logic_and') {
+    const c1 = conds[0];
+    const diemTin = Number(values.diem_tin ?? 8.5);
+    const chamHoc = Boolean(values.cham_hoc ?? true);
+    const subScore = compareNumbers(diemTin, c1.op, c1.threshold);
+    const finalCond = subScore && chamHoc;
+
+    const lines: CodeLine[] = [
+      makeLine(1, 0, [
+        { text: 'diem_tin', kind: 'var' },
+        { text: ' = ', kind: 'operator' },
+        { text: String(diemTin), kind: 'number' },
+      ], { nodeId: 'assign' }),
+      makeLine(2, 0, [
+        { text: 'cham_hoc', kind: 'var' },
+        { text: ' = ', kind: 'operator' },
+        { text: formatPyValue(chamHoc), kind: 'bool' },
+      ], { nodeId: 'assign' }),
+      makeLine(3, 0, [
+        { text: 'if ', kind: 'keyword' },
+        { text: 'diem_tin', kind: 'var' },
+        { text: ` ${c1.op} `, kind: 'operator' },
+        { text: String(c1.threshold), kind: 'number' },
+        { text: ' and ', kind: 'keyword' },
+        { text: 'cham_hoc', kind: 'var' },
+        { text: ':', kind: 'punct' },
+      ], { nodeId: 'cond_1', isConditionLine: true }),
+      makeLine(4, 1, [
+        { text: 'print', kind: 'func' },
+        { text: '(', kind: 'punct' },
+        { text: '"Đủ điều kiện vào CLB Tin học!"', kind: 'string' },
+        { text: ')', kind: 'punct' },
+      ], { nodeId: 'act_true' }),
+      makeLine(5, 0, [
+        { text: 'else', kind: 'keyword' },
+        { text: ':', kind: 'punct' },
+      ], { nodeId: 'act_else', isElseLine: true }),
+      makeLine(6, 1, [
+        { text: 'print', kind: 'func' },
+        { text: '(', kind: 'punct' },
+        { text: '"Cần cố gắng thêm để vào CLB"', kind: 'string' },
+        { text: ')', kind: 'punct' },
+      ], { nodeId: 'act_else' }),
+    ];
+
+    const flowNodes: FlowNode[] = [
+      { id: 'start', kind: 'start', label: 'Bắt đầu', x: 215, y: 12, width: 130, height: 34 },
+      {
+        id: 'assign',
+        kind: 'assign',
+        label: `diem_tin = ${diemTin}`,
+        sublabel: `cham_hoc = ${formatPyValue(chamHoc)}`,
+        x: 150,
+        y: 72,
+        width: 260,
+        height: 48,
+        lineIndex: 0,
+      },
+      {
+        id: 'cond_1',
+        kind: 'decision',
+        label: `diem_tin ${c1.op} ${c1.threshold} and cham_hoc?`,
+        sublabel: `${formatPyValue(subScore)} and ${formatPyValue(chamHoc)} → ${formatPyValue(finalCond)}`,
+        x: 110,
+        y: 152,
+        width: 340,
+        height: 78,
+        lineIndex: 2,
+      },
+      {
+        id: 'act_true',
+        kind: 'action',
+        label: 'Nhánh if (Đúng)',
+        sublabel: 'In: "Đủ điều kiện vào CLB Tin học!"',
+        x: 326,
+        y: 266,
+        width: 240,
+        height: 54,
+        lineIndex: 3,
+      },
+      {
+        id: 'act_else',
+        kind: 'action',
+        label: 'Nhánh else (Sai)',
+        sublabel: 'In: "Cần cố gắng thêm để vào CLB"',
+        x: 14,
+        y: 266,
+        width: 240,
+        height: 54,
+        lineIndex: 5,
+      },
+      { id: 'end', kind: 'end', label: 'Kết thúc', x: 215, y: 356, width: 130, height: 34 },
+    ];
+
+    const flowEdges: FlowEdge[] = [
+      { id: 'e_start', from: 'start', to: 'assign', edgeType: 'next', pathD: 'M 280 46 L 280 72' },
+      { id: 'e_assign', from: 'assign', to: 'cond_1', edgeType: 'next', pathD: 'M 280 120 L 280 152' },
+      {
+        id: 'e_true',
+        from: 'cond_1',
+        to: 'act_true',
+        label: 'Đúng',
+        edgeType: 'true',
+        pathD: 'M 450 191 L 480 191 L 480 266',
+        labelPos: { x: 472, y: 176 },
+      },
+      {
+        id: 'e_false',
+        from: 'cond_1',
+        to: 'act_else',
+        label: 'Sai',
+        edgeType: 'false',
+        pathD: 'M 110 191 L 96 191 L 96 266',
+        labelPos: { x: 96, y: 224 },
+      },
+      {
+        id: 'e_t_end',
+        from: 'act_true',
+        to: 'end',
+        edgeType: 'next',
+        pathD: 'M 446 320 L 446 373 L 345 373',
+      },
+      {
+        id: 'e_f_end',
+        from: 'act_else',
+        to: 'end',
+        edgeType: 'next',
+        pathD: 'M 134 320 L 134 373 L 215 373',
+      },
+    ];
+
+    const subEvaluations: SubExpressionResult[] = [
+      {
+        id: 'sub1',
+        expression: `diem_tin ${c1.op} ${c1.threshold}`,
+        substituted: `${diemTin} ${c1.op} ${c1.threshold}`,
+        result: subScore,
+      },
+      {
+        id: 'sub2',
+        expression: 'cham_hoc',
+        substituted: formatPyValue(chamHoc),
+        result: chamHoc,
+      },
+      {
+        id: 'sub3',
+        expression: 'Vế 1 and Vế 2',
+        substituted: `${formatPyValue(subScore)} and ${formatPyValue(chamHoc)}`,
+        result: finalCond,
+      },
+    ];
+
+    const rec = new TraceRecorder(flowNodes.map((n) => n.id), flowEdges.map((e) => e.id));
+    rec.nodeStates.start = 'taken';
+    rec.pushStep({
+      kind: 'start',
+      lineIndex: -1,
+      nodeId: 'start',
+      title: 'Bắt đầu chương trình',
+      explanation: 'Luồng thực thi bắt đầu tại khối Bắt đầu cho bài toán toán tử and.',
+    });
+
+    rec.edgeStates.e_start = 'taken';
+    rec.nodeStates.assign = 'taken';
+    rec.mem.diem_tin = diemTin;
+    rec.pushStep({
+      kind: 'assign',
+      lineIndex: 0,
+      nodeId: 'assign',
+      edgeIdFromPrev: 'e_start',
+      title: 'Gán biến diem_tin',
+      explanation: `Đặt diem_tin = ${diemTin}.`,
+      changedVar: 'diem_tin',
+    });
+
+    rec.mem.cham_hoc = chamHoc;
+    rec.pushStep({
+      kind: 'assign',
+      lineIndex: 1,
+      nodeId: 'assign',
+      title: 'Gán biến cham_hoc',
+      explanation: `Đặt cham_hoc = ${formatPyValue(chamHoc)}.`,
+      changedVar: 'cham_hoc',
+    });
+
+    rec.edgeStates.e_assign = 'taken';
+    rec.nodeStates.cond_1 = finalCond ? 'taken' : 'false';
+    rec.evaluatedCount += 1;
+    rec.badges[2] = {
+      text: `${formatPyValue(subScore)} and ${formatPyValue(chamHoc)} → ${finalCond ? 'Đúng' : 'Sai'}`,
+      result: finalCond,
+    };
+    rec.pushStep({
+      kind: 'eval_cond',
+      lineIndex: 2,
+      nodeId: 'cond_1',
+      edgeIdFromPrev: 'e_assign',
+      title: 'Kiểm tra đồng thời 2 điều kiện với toán tử and',
+      explanation: finalCond
+        ? 'Cả hai vế đều Đúng (True and True) → Kết quả cuối cùng là Đúng (True).'
+        : `Phép and chỉ Đúng khi CẢ HAI vế đều True. Kết quả ${formatPyValue(subScore)} and ${formatPyValue(chamHoc)} = False → Sang nhánh else.`,
+      expression: `diem_tin ${c1.op} ${c1.threshold} and cham_hoc`,
+      substituted: `${diemTin} ${c1.op} ${c1.threshold} and ${formatPyValue(chamHoc)}`,
+      condResult: finalCond,
+      subEvaluations,
+    });
+
+    if (finalCond) {
+      rec.edgeStates.e_true = 'taken';
+      rec.edgeStates.e_false = 'untaken';
+      rec.edgeStates.e_f_end = 'untaken';
+      rec.markSkippedNodes(['act_else'], [4, 5]);
+      rec.nodeStates.act_true = 'taken';
+      rec.consoleOut.push('Đủ điều kiện vào CLB Tin học!');
+      rec.pushStep({
+        kind: 'exec_stmt',
+        lineIndex: 3,
+        nodeId: 'act_true',
+        edgeIdFromPrev: 'e_true',
+        title: 'Chúc mừng vào CLB Tin học',
+        explanation: 'Vì cả 2 điều kiện đều True, Python chạy nhánh if.',
+      });
+      rec.edgeStates.e_t_end = 'taken';
+    } else {
+      rec.edgeStates.e_false = 'taken';
+      rec.edgeStates.e_true = 'untaken';
+      rec.edgeStates.e_t_end = 'untaken';
+      rec.markSkippedNodes(['act_true'], [3]);
+      rec.nodeStates.act_else = 'taken';
+      rec.pushStep({
+        kind: 'enter_else',
+        lineIndex: 4,
+        nodeId: 'act_else',
+        edgeIdFromPrev: 'e_false',
+        title: 'Vào nhánh else',
+        explanation: 'Có ít nhất một vế bị Sai nên phép and trả về False.',
+      });
+      rec.consoleOut.push('Cần cố gắng thêm để vào CLB');
+      rec.pushStep({
+        kind: 'exec_stmt',
+        lineIndex: 5,
+        nodeId: 'act_else',
+        title: 'In thông báo nhánh else',
+        explanation: 'In thông báo chưa đủ điều kiện vào CLB.',
+      });
+      rec.edgeStates.e_f_end = 'taken';
+    }
+
+    rec.nodeStates.end = 'taken';
+    rec.pushStep({
+      kind: 'finish',
+      lineIndex: -1,
+      nodeId: 'end',
+      edgeIdFromPrev: finalCond ? 'e_t_end' : 'e_f_end',
+      title: 'Kết thúc chương trình',
+      explanation: 'Hoàn tất kiểm tra toán tử and và dừng tại khối Kết thúc.',
+    });
+
+    return {
+      scenario,
+      lines,
+      flowNodes,
+      flowEdges,
+      svgWidth: 580,
+      svgHeight: 404,
+      trace: rec.steps,
+      finalConsole: [...rec.consoleOut],
+      finalBranchLabel: finalCond ? 'Nhánh if (Vào CLB)' : 'Nhánh else (Chưa đạt)',
+      evaluatedConditionsCount: rec.evaluatedCount,
+      skippedBranchesCount: 1,
+    };
+  }
+
+  // Default sub-lesson: logic_or
+  const c1 = conds[0];
+  const tuoi = Number(values.tuoi ?? 15);
+  const diCung = Boolean(values.di_cung_nguoi_lon ?? true);
   const subAge = compareNumbers(tuoi, c1.op, c1.threshold);
-  const subGroup = combinator === 'or' ? subAge || diCung : subAge && diCung;
-  const finalCond = subGroup && coVe;
+  const finalCond = subAge || diCung;
 
   const lines: CodeLine[] = [
     makeLine(1, 0, [
@@ -1964,34 +2963,25 @@ function buildLogicalOps(
       { text: formatPyValue(diCung), kind: 'bool' },
     ], { nodeId: 'assign' }),
     makeLine(3, 0, [
-      { text: 'co_ve', kind: 'var' },
-      { text: ' = ', kind: 'operator' },
-      { text: formatPyValue(coVe), kind: 'bool' },
-    ], { nodeId: 'assign' }),
-    makeLine(4, 0, [
       { text: 'if ', kind: 'keyword' },
-      { text: '(', kind: 'punct' },
       { text: 'tuoi', kind: 'var' },
       { text: ` ${c1.op} `, kind: 'operator' },
       { text: String(c1.threshold), kind: 'number' },
-      { text: ` ${combinator} `, kind: 'keyword' },
+      { text: ' or ', kind: 'keyword' },
       { text: 'di_cung_nguoi_lon', kind: 'var' },
-      { text: ')', kind: 'punct' },
-      { text: ' and ', kind: 'keyword' },
-      { text: 'co_ve', kind: 'var' },
       { text: ':', kind: 'punct' },
     ], { nodeId: 'cond_1', isConditionLine: true }),
-    makeLine(5, 1, [
+    makeLine(4, 1, [
       { text: 'print', kind: 'func' },
       { text: '(', kind: 'punct' },
       { text: '"Mời vào phòng chiếu"', kind: 'string' },
       { text: ')', kind: 'punct' },
     ], { nodeId: 'act_true' }),
-    makeLine(6, 0, [
+    makeLine(5, 0, [
       { text: 'else', kind: 'keyword' },
       { text: ':', kind: 'punct' },
     ], { nodeId: 'act_else', isElseLine: true }),
-    makeLine(7, 1, [
+    makeLine(6, 1, [
       { text: 'print', kind: 'func' },
       { text: '(', kind: 'punct' },
       { text: '"Chưa đủ điều kiện vào rạp"', kind: 'string' },
@@ -2004,35 +2994,35 @@ function buildLogicalOps(
     {
       id: 'assign',
       kind: 'assign',
-      label: `tuoi=${tuoi}, di_cung=${formatPyValue(diCung)}`,
-      sublabel: `co_ve=${formatPyValue(coVe)}`,
-      x: 135,
+      label: `tuoi = ${tuoi}`,
+      sublabel: `di_cung_nguoi_lon = ${formatPyValue(diCung)}`,
+      x: 140,
       y: 72,
-      width: 290,
+      width: 280,
       height: 48,
       lineIndex: 0,
     },
     {
       id: 'cond_1',
       kind: 'decision',
-      label: `(tuoi ${c1.op} ${c1.threshold} ${combinator} di_cung) and co_ve?`,
-      sublabel: `${formatPyValue(subGroup)} and ${formatPyValue(coVe)} → ${formatPyValue(finalCond)}`,
-      x: 105,
+      label: `tuoi ${c1.op} ${c1.threshold} or di_cung?`,
+      sublabel: `${formatPyValue(subAge)} or ${formatPyValue(diCung)} → ${formatPyValue(finalCond)}`,
+      x: 110,
       y: 152,
-      width: 350,
+      width: 340,
       height: 78,
-      lineIndex: 3,
+      lineIndex: 2,
     },
     {
       id: 'act_true',
       kind: 'action',
       label: 'Nhánh if (Đúng)',
       sublabel: 'In: "Mời vào phòng chiếu"',
-      x: 332,
+      x: 330,
       y: 266,
       width: 236,
       height: 54,
-      lineIndex: 4,
+      lineIndex: 3,
     },
     {
       id: 'act_else',
@@ -2043,7 +3033,7 @@ function buildLogicalOps(
       y: 266,
       width: 236,
       height: 54,
-      lineIndex: 6,
+      lineIndex: 5,
     },
     { id: 'end', kind: 'end', label: 'Kết thúc', x: 215, y: 356, width: 130, height: 34 },
   ];
@@ -2057,8 +3047,8 @@ function buildLogicalOps(
       to: 'act_true',
       label: 'Đúng',
       edgeType: 'true',
-      pathD: 'M 455 191 L 482 191 L 482 266',
-      labelPos: { x: 482, y: 224 },
+      pathD: 'M 450 191 L 480 191 L 480 266',
+      labelPos: { x: 472, y: 176 },
     },
     {
       id: 'e_false',
@@ -2066,7 +3056,7 @@ function buildLogicalOps(
       to: 'act_else',
       label: 'Sai',
       edgeType: 'false',
-      pathD: 'M 105 191 L 96 191 L 96 266',
+      pathD: 'M 110 191 L 96 191 L 96 266',
       labelPos: { x: 96, y: 224 },
     },
     {
@@ -2074,7 +3064,7 @@ function buildLogicalOps(
       from: 'act_true',
       to: 'end',
       edgeType: 'next',
-      pathD: 'M 450 320 L 450 373 L 345 373',
+      pathD: 'M 448 320 L 448 373 L 345 373',
     },
     {
       id: 'e_f_end',
@@ -2094,20 +3084,28 @@ function buildLogicalOps(
     },
     {
       id: 'sub2',
-      expression: `(tuoi ${c1.op} ${c1.threshold}) ${combinator} di_cung_nguoi_lon`,
-      substituted: `${formatPyValue(subAge)} ${combinator} ${formatPyValue(diCung)}`,
-      result: subGroup,
+      expression: 'di_cung_nguoi_lon',
+      substituted: formatPyValue(diCung),
+      result: diCung,
     },
     {
       id: 'sub3',
-      expression: `(...) and co_ve`,
-      substituted: `${formatPyValue(subGroup)} and ${formatPyValue(coVe)}`,
+      expression: 'Vế 1 or Vế 2',
+      substituted: `${formatPyValue(subAge)} or ${formatPyValue(diCung)}`,
       result: finalCond,
     },
   ];
 
   const rec = new TraceRecorder(flowNodes.map((n) => n.id), flowEdges.map((e) => e.id));
   rec.nodeStates.start = 'taken';
+  rec.pushStep({
+    kind: 'start',
+    lineIndex: -1,
+    nodeId: 'start',
+    title: 'Bắt đầu chương trình',
+    explanation: 'Luồng thực thi bắt đầu tại khối Bắt đầu cho bài toán toán tử or.',
+  });
+
   rec.edgeStates.e_start = 'taken';
   rec.nodeStates.assign = 'taken';
 
@@ -2132,34 +3130,24 @@ function buildLogicalOps(
     changedVar: 'di_cung_nguoi_lon',
   });
 
-  rec.mem.co_ve = coVe;
-  rec.pushStep({
-    kind: 'assign',
-    lineIndex: 2,
-    nodeId: 'assign',
-    title: 'Gán biến co_ve',
-    explanation: `Đặt co_ve = ${formatPyValue(coVe)}.`,
-    changedVar: 'co_ve',
-  });
-
   rec.edgeStates.e_assign = 'taken';
   rec.nodeStates.cond_1 = finalCond ? 'taken' : 'false';
   rec.evaluatedCount += 1;
-  rec.badges[3] = {
-    text: `${formatPyValue(subGroup)} and ${formatPyValue(coVe)} → ${finalCond ? 'Đúng' : 'Sai'}`,
+  rec.badges[2] = {
+    text: `${formatPyValue(subAge)} or ${formatPyValue(diCung)} → ${finalCond ? 'Đúng' : 'Sai'}`,
     result: finalCond,
   };
   rec.pushStep({
     kind: 'eval_cond',
-    lineIndex: 3,
+    lineIndex: 2,
     nodeId: 'cond_1',
     edgeIdFromPrev: 'e_assign',
-    title: 'Phân tích biểu thức logic kết hợp',
+    title: 'Kiểm tra ít nhất 1 điều kiện đúng với toán tử or',
     explanation: finalCond
-      ? `Biểu thức trong ngoặc cho ${formatPyValue(subGroup)} và co_ve là True → Kết quả cuối cùng True.`
-      : `Kết quả cuối cùng là False (${formatPyValue(subGroup)} and ${formatPyValue(coVe)} = False) → Nhảy sang nhánh else.`,
-    expression: `(tuoi ${c1.op} ${c1.threshold} ${combinator} di_cung_nguoi_lon) and co_ve`,
-    substituted: `(${tuoi} ${c1.op} ${c1.threshold} ${combinator} ${formatPyValue(diCung)}) and ${formatPyValue(coVe)}`,
+      ? `Phép or chỉ cần ÍT NHẤT MỘT vế True là Đúng (${formatPyValue(subAge)} or ${formatPyValue(diCung)} = True).`
+      : 'Cả hai vế đều Sai (False or False) → Kết quả cuối cùng là False, nhảy sang nhánh else.',
+    expression: `tuoi ${c1.op} ${c1.threshold} or di_cung_nguoi_lon`,
+    substituted: `${tuoi} ${c1.op} ${c1.threshold} or ${formatPyValue(diCung)}`,
     condResult: finalCond,
     subEvaluations,
   });
@@ -2168,36 +3156,36 @@ function buildLogicalOps(
     rec.edgeStates.e_true = 'taken';
     rec.edgeStates.e_false = 'untaken';
     rec.edgeStates.e_f_end = 'untaken';
-    rec.markSkippedNodes(['act_else'], [5, 6]);
+    rec.markSkippedNodes(['act_else'], [4, 5]);
     rec.nodeStates.act_true = 'taken';
     rec.consoleOut.push('Mời vào phòng chiếu');
     rec.pushStep({
       kind: 'exec_stmt',
-      lineIndex: 4,
+      lineIndex: 3,
       nodeId: 'act_true',
       edgeIdFromPrev: 'e_true',
       title: 'Cho phép vào rạp',
-      explanation: 'Điều kiện gộp đạt True, in thông báo mời vào phòng chiếu.',
+      explanation: 'Biểu thức or đạt True nên chạy lệnh in trong nhánh if.',
     });
     rec.edgeStates.e_t_end = 'taken';
   } else {
     rec.edgeStates.e_false = 'taken';
     rec.edgeStates.e_true = 'untaken';
     rec.edgeStates.e_t_end = 'untaken';
-    rec.markSkippedNodes(['act_true'], [4]);
+    rec.markSkippedNodes(['act_true'], [3]);
     rec.nodeStates.act_else = 'taken';
     rec.pushStep({
       kind: 'enter_else',
-      lineIndex: 5,
+      lineIndex: 4,
       nodeId: 'act_else',
       edgeIdFromPrev: 'e_false',
       title: 'Vào nhánh else',
-      explanation: 'Biểu thức logic tổng thể cho giá trị False.',
+      explanation: 'Cả hai điều kiện đều Sai nên phép or trả về False.',
     });
     rec.consoleOut.push('Chưa đủ điều kiện vào rạp');
     rec.pushStep({
       kind: 'exec_stmt',
-      lineIndex: 6,
+      lineIndex: 5,
       nodeId: 'act_else',
       title: 'Từ chối vào rạp',
       explanation: 'In thông báo chưa đủ điều kiện vào rạp.',
@@ -2206,6 +3194,14 @@ function buildLogicalOps(
   }
 
   rec.nodeStates.end = 'taken';
+  rec.pushStep({
+    kind: 'finish',
+    lineIndex: -1,
+    nodeId: 'end',
+    edgeIdFromPrev: finalCond ? 'e_t_end' : 'e_f_end',
+    title: 'Kết thúc chương trình',
+    explanation: 'Hoàn tất kiểm tra toán tử or và dừng tại khối Kết thúc.',
+  });
 
   return {
     scenario,
@@ -2223,23 +3219,613 @@ function buildLogicalOps(
 }
 
 /* ============================================================
-   6. CUSTOM BUILDER (Simple if - else drag-and-drop puzzle)
+   6. CUSTOM BUILDER (3 Drag-and-Drop Examples: simple if-else & if-else with and/or/not)
    ============================================================ */
 function buildCustomBuilder(
   scenario: ScenarioDefinition,
   values: VariableValuesMap,
   conds: ConditionOverride[],
-  _combinator: LogicCombinator
+  customSubId: CustomSubLessonId = 'custom_score',
+  logicCombinator: LogicCombinator = 'and'
 ): CompiledProgramSimulation {
-  const diem = Number(values.diem ?? 6.5);
+  if (customSubId === 'custom_and_or') {
+    const c1 = conds[0];
+    const diemTb = Number(values.diem_tb ?? 8.5);
+    const hkTot = Boolean(values.hanh_kiem_tot ?? true);
+    const subScore = compareNumbers(diemTb, c1.op, c1.threshold);
+    const condPass = logicCombinator === 'or' ? subScore || hkTot : subScore && hkTot;
+
+    const lines: CodeLine[] = [
+      makeLine(1, 0, [
+        { text: 'diem_tb', kind: 'var' },
+        { text: ' = ', kind: 'operator' },
+        { text: String(diemTb), kind: 'number' },
+      ], { nodeId: 'assign' }),
+      makeLine(2, 0, [
+        { text: 'hanh_kiem_tot', kind: 'var' },
+        { text: ' = ', kind: 'operator' },
+        { text: formatPyValue(hkTot), kind: 'bool' },
+      ], { nodeId: 'assign' }),
+      makeLine(3, 0, [
+        { text: 'if ', kind: 'keyword' },
+        { text: 'diem_tb', kind: 'var' },
+        { text: ` ${c1.op} `, kind: 'operator' },
+        { text: String(c1.threshold), kind: 'number' },
+        { text: ` ${logicCombinator} `, kind: 'keyword' },
+        { text: 'hanh_kiem_tot', kind: 'var' },
+        { text: ':', kind: 'punct' },
+      ], { nodeId: 'cond_1', isConditionLine: true }),
+      makeLine(4, 1, [
+        { text: 'ket_qua', kind: 'var' },
+        { text: ' = ', kind: 'operator' },
+        { text: '"Được khen thưởng"', kind: 'string' },
+      ], { nodeId: 'act_true' }),
+      makeLine(5, 0, [
+        { text: 'else', kind: 'keyword' },
+        { text: ':', kind: 'punct' },
+      ], { nodeId: 'act_else', isElseLine: true }),
+      makeLine(6, 1, [
+        { text: 'ket_qua', kind: 'var' },
+        { text: ' = ', kind: 'operator' },
+        { text: '"Chưa đủ điều kiện"', kind: 'string' },
+      ], { nodeId: 'act_else' }),
+      makeLine(7, 0, [
+        { text: 'print', kind: 'func' },
+        { text: '(', kind: 'punct' },
+        { text: '"Kết quả:"', kind: 'string' },
+        { text: ', ', kind: 'punct' },
+        { text: 'ket_qua', kind: 'var' },
+        { text: ')', kind: 'punct' },
+      ], { nodeId: 'act_after' }),
+    ];
+
+    const flowNodes: FlowNode[] = [
+      { id: 'start', kind: 'start', label: 'Bắt đầu', x: 215, y: 12, width: 130, height: 34 },
+      {
+        id: 'assign',
+        kind: 'assign',
+        label: `diem_tb = ${diemTb}`,
+        sublabel: `hanh_kiem_tot = ${formatPyValue(hkTot)}`,
+        x: 150,
+        y: 72,
+        width: 260,
+        height: 48,
+        lineIndex: 0,
+      },
+      {
+        id: 'cond_1',
+        kind: 'decision',
+        label: `diem_tb ${c1.op} ${c1.threshold} ${logicCombinator} hanh_kiem_tot?`,
+        sublabel: `${formatPyValue(subScore)} ${logicCombinator} ${formatPyValue(hkTot)} → ${formatPyValue(condPass)}`,
+        x: 95,
+        y: 152,
+        width: 370,
+        height: 78,
+        lineIndex: 2,
+      },
+      {
+        id: 'act_true',
+        kind: 'action',
+        label: 'Nhánh if (Đúng)',
+        sublabel: 'ket_qua = "Được khen thưởng"',
+        x: 326,
+        y: 264,
+        width: 236,
+        height: 54,
+        lineIndex: 3,
+      },
+      {
+        id: 'act_else',
+        kind: 'action',
+        label: 'Nhánh else (Sai)',
+        sublabel: 'ket_qua = "Chưa đủ điều kiện"',
+        x: 14,
+        y: 264,
+        width: 236,
+        height: 54,
+        lineIndex: 5,
+      },
+      {
+        id: 'act_after',
+        kind: 'action',
+        label: 'In kết quả cuối cùng',
+        sublabel: 'print("Kết quả:", ket_qua)',
+        x: 155,
+        y: 354,
+        width: 250,
+        height: 50,
+        lineIndex: 6,
+      },
+      { id: 'end', kind: 'end', label: 'Kết thúc', x: 215, y: 434, width: 130, height: 34 },
+    ];
+
+    const flowEdges: FlowEdge[] = [
+      { id: 'e_start', from: 'start', to: 'assign', edgeType: 'next', pathD: 'M 280 46 L 280 72' },
+      { id: 'e_assign', from: 'assign', to: 'cond_1', edgeType: 'next', pathD: 'M 280 120 L 280 152' },
+      {
+        id: 'e_true',
+        from: 'cond_1',
+        to: 'act_true',
+        label: 'Đúng',
+        edgeType: 'true',
+        pathD: 'M 465 191 L 485 191 L 485 264',
+        labelPos: { x: 482, y: 176 },
+      },
+      {
+        id: 'e_false',
+        from: 'cond_1',
+        to: 'act_else',
+        label: 'Sai',
+        edgeType: 'false',
+        pathD: 'M 95 191 L 85 191 L 85 264',
+        labelPos: { x: 88, y: 224 },
+      },
+      {
+        id: 'e_true_after',
+        from: 'act_true',
+        to: 'act_after',
+        edgeType: 'next',
+        pathD: 'M 444 318 L 444 379 L 405 379',
+      },
+      {
+        id: 'e_else_after',
+        from: 'act_else',
+        to: 'act_after',
+        edgeType: 'next',
+        pathD: 'M 132 318 L 132 379 L 155 379',
+      },
+      { id: 'e_end', from: 'act_after', to: 'end', edgeType: 'next', pathD: 'M 280 404 L 280 434' },
+    ];
+
+    const subEvaluations: SubExpressionResult[] = [
+      {
+        id: 'sub1',
+        expression: `diem_tb ${c1.op} ${c1.threshold}`,
+        substituted: `${diemTb} ${c1.op} ${c1.threshold}`,
+        result: subScore,
+      },
+      {
+        id: 'sub2',
+        expression: 'hanh_kiem_tot',
+        substituted: formatPyValue(hkTot),
+        result: hkTot,
+      },
+      {
+        id: 'sub3',
+        expression: `Vế 1 ${logicCombinator} Vế 2`,
+        substituted: `${formatPyValue(subScore)} ${logicCombinator} ${formatPyValue(hkTot)}`,
+        result: condPass,
+      },
+    ];
+
+    const rec = new TraceRecorder(flowNodes.map((n) => n.id), flowEdges.map((e) => e.id));
+    rec.nodeStates.start = 'taken';
+    rec.pushStep({
+      kind: 'start',
+      lineIndex: -1,
+      nodeId: 'start',
+      title: 'Bắt đầu chương trình',
+      explanation: `Luồng thực thi bắt đầu tại khối Bắt đầu cho ví dụ if - else dùng toán tử ${logicCombinator}.`,
+    });
+
+    rec.mem.diem_tb = diemTb;
+    rec.edgeStates.e_start = 'taken';
+    rec.nodeStates.assign = 'taken';
+    rec.pushStep({
+      kind: 'assign',
+      lineIndex: 0,
+      nodeId: 'assign',
+      edgeIdFromPrev: 'e_start',
+      title: 'Khởi tạo diem_tb',
+      explanation: `Gán điểm trung bình diem_tb = ${diemTb}.`,
+      changedVar: 'diem_tb',
+    });
+
+    rec.mem.hanh_kiem_tot = hkTot;
+    rec.pushStep({
+      kind: 'assign',
+      lineIndex: 1,
+      nodeId: 'assign',
+      title: 'Khởi tạo hanh_kiem_tot',
+      explanation: `Gán hanh_kiem_tot = ${formatPyValue(hkTot)}.`,
+      changedVar: 'hanh_kiem_tot',
+    });
+
+    rec.edgeStates.e_assign = 'taken';
+    rec.nodeStates.cond_1 = condPass ? 'taken' : 'false';
+    rec.evaluatedCount += 1;
+    rec.badges[2] = {
+      text: `${formatPyValue(subScore)} ${logicCombinator} ${formatPyValue(hkTot)} → ${condPass ? 'Đúng' : 'Sai'}`,
+      result: condPass,
+    };
+    rec.pushStep({
+      kind: 'eval_cond',
+      lineIndex: 2,
+      nodeId: 'cond_1',
+      edgeIdFromPrev: 'e_assign',
+      title: `Kiểm tra điều kiện kết hợp (${logicCombinator})`,
+      explanation: condPass
+        ? `Biểu thức ${formatPyValue(subScore)} ${logicCombinator} ${formatPyValue(hkTot)} cho kết quả Đúng (True) → Rẽ vào nhánh if.`
+        : `Biểu thức ${formatPyValue(subScore)} ${logicCombinator} ${formatPyValue(hkTot)} cho kết quả Sai (False) → Rẽ sang nhánh else.`,
+      expression: `diem_tb ${c1.op} ${c1.threshold} ${logicCombinator} hanh_kiem_tot`,
+      substituted: `${diemTb} ${c1.op} ${c1.threshold} ${logicCombinator} ${formatPyValue(hkTot)}`,
+      condResult: condPass,
+      subEvaluations,
+    });
+
+    if (condPass) {
+      rec.edgeStates.e_true = 'taken';
+      rec.edgeStates.e_false = 'untaken';
+      rec.edgeStates.e_else_after = 'untaken';
+      rec.nodeStates.act_true = 'taken';
+      rec.markSkippedNodes(['act_else'], [4, 5]);
+
+      rec.mem.ket_qua = 'Được khen thưởng';
+      rec.pushStep({
+        kind: 'exec_stmt',
+        lineIndex: 3,
+        nodeId: 'act_true',
+        edgeIdFromPrev: 'e_true',
+        title: 'Thực hiện nhánh if',
+        explanation: 'Gán ket_qua = "Được khen thưởng" và bỏ qua nhánh else.',
+        changedVar: 'ket_qua',
+      });
+      rec.edgeStates.e_true_after = 'taken';
+    } else {
+      rec.edgeStates.e_false = 'taken';
+      rec.edgeStates.e_true = 'untaken';
+      rec.edgeStates.e_true_after = 'untaken';
+      rec.nodeStates.act_else = 'taken';
+      rec.markSkippedNodes(['act_true'], [3]);
+
+      rec.pushStep({
+        kind: 'enter_else',
+        lineIndex: 4,
+        nodeId: 'act_else',
+        edgeIdFromPrev: 'e_false',
+        title: 'Đi vào nhánh else',
+        explanation: 'Điều kiện logic tổng thể Sai, chuyển sang khối else.',
+      });
+
+      rec.mem.ket_qua = 'Chưa đủ điều kiện';
+      rec.pushStep({
+        kind: 'exec_stmt',
+        lineIndex: 5,
+        nodeId: 'act_else',
+        title: 'Thực hiện nhánh else',
+        explanation: 'Gán ket_qua = "Chưa đủ điều kiện".',
+        changedVar: 'ket_qua',
+      });
+      rec.edgeStates.e_else_after = 'taken';
+    }
+
+    rec.nodeStates.act_after = 'taken';
+    rec.consoleOut.push(`Kết quả: ${rec.mem.ket_qua}`);
+    rec.pushStep({
+      kind: 'exec_stmt',
+      lineIndex: 6,
+      nodeId: 'act_after',
+      edgeIdFromPrev: condPass ? 'e_true_after' : 'e_else_after',
+      title: 'In kết quả cuối cùng',
+      explanation: `Hai nhánh hợp nhất tại dòng 7 và in ra: Kết quả: ${rec.mem.ket_qua}.`,
+    });
+
+    rec.edgeStates.e_end = 'taken';
+    rec.nodeStates.end = 'taken';
+    rec.pushStep({
+      kind: 'finish',
+      lineIndex: -1,
+      nodeId: 'end',
+      edgeIdFromPrev: 'e_end',
+      title: 'Kết thúc chương trình',
+      explanation: `Hoàn tất mô phỏng if - else với toán tử ${logicCombinator} tại khối Kết thúc.`,
+    });
+
+    return {
+      scenario,
+      lines,
+      flowNodes,
+      flowEdges,
+      svgWidth: 580,
+      svgHeight: 482,
+      trace: rec.steps,
+      finalConsole: [...rec.consoleOut],
+      finalBranchLabel: condPass ? 'Nhánh if (Được khen thưởng)' : 'Nhánh else (Chưa đủ điều kiện)',
+      evaluatedConditionsCount: rec.evaluatedCount,
+      skippedBranchesCount: 1,
+    };
+  }
+
+  if (customSubId === 'custom_not') {
+    const hetVe = Boolean(values.het_ve ?? false);
+    const condPass = !hetVe;
+
+    const lines: CodeLine[] = [
+      makeLine(1, 0, [
+        { text: 'het_ve', kind: 'var' },
+        { text: ' = ', kind: 'operator' },
+        { text: formatPyValue(hetVe), kind: 'bool' },
+      ], { nodeId: 'assign' }),
+      makeLine(2, 0, [
+        { text: 'if ', kind: 'keyword' },
+        { text: 'not ', kind: 'keyword' },
+        { text: 'het_ve', kind: 'var' },
+        { text: ':', kind: 'punct' },
+      ], { nodeId: 'cond_1', isConditionLine: true }),
+      makeLine(3, 1, [
+        { text: 'trang_thai', kind: 'var' },
+        { text: ' = ', kind: 'operator' },
+        { text: '"Đặt vé thành công"', kind: 'string' },
+      ], { nodeId: 'act_true' }),
+      makeLine(4, 0, [
+        { text: 'else', kind: 'keyword' },
+        { text: ':', kind: 'punct' },
+      ], { nodeId: 'act_else', isElseLine: true }),
+      makeLine(5, 1, [
+        { text: 'trang_thai', kind: 'var' },
+        { text: ' = ', kind: 'operator' },
+        { text: '"Đã hết vé"', kind: 'string' },
+      ], { nodeId: 'act_else' }),
+      makeLine(6, 0, [
+        { text: 'print', kind: 'func' },
+        { text: '(', kind: 'punct' },
+        { text: '"Trạng thái:"', kind: 'string' },
+        { text: ', ', kind: 'punct' },
+        { text: 'trang_thai', kind: 'var' },
+        { text: ')', kind: 'punct' },
+      ], { nodeId: 'act_after' }),
+    ];
+
+    const flowNodes: FlowNode[] = [
+      { id: 'start', kind: 'start', label: 'Bắt đầu', x: 215, y: 12, width: 130, height: 34 },
+      {
+        id: 'assign',
+        kind: 'assign',
+        label: `het_ve = ${formatPyValue(hetVe)}`,
+        x: 165,
+        y: 74,
+        width: 230,
+        height: 44,
+        lineIndex: 0,
+      },
+      {
+        id: 'cond_1',
+        kind: 'decision',
+        label: 'not het_ve?',
+        sublabel: `not ${formatPyValue(hetVe)} → ${formatPyValue(condPass)}`,
+        x: 150,
+        y: 150,
+        width: 260,
+        height: 76,
+        lineIndex: 1,
+      },
+      {
+        id: 'act_true',
+        kind: 'action',
+        label: 'Nhánh if (Đúng)',
+        sublabel: 'trang_thai = "Đặt vé thành công"',
+        x: 326,
+        y: 264,
+        width: 236,
+        height: 54,
+        lineIndex: 2,
+      },
+      {
+        id: 'act_else',
+        kind: 'action',
+        label: 'Nhánh else (Sai)',
+        sublabel: 'trang_thai = "Đã hết vé"',
+        x: 14,
+        y: 264,
+        width: 226,
+        height: 54,
+        lineIndex: 4,
+      },
+      {
+        id: 'act_after',
+        kind: 'action',
+        label: 'In trạng thái vé',
+        sublabel: 'print("Trạng thái:", trang_thai)',
+        x: 150,
+        y: 354,
+        width: 260,
+        height: 50,
+        lineIndex: 5,
+      },
+      { id: 'end', kind: 'end', label: 'Kết thúc', x: 215, y: 434, width: 130, height: 34 },
+    ];
+
+    const flowEdges: FlowEdge[] = [
+      { id: 'e_start', from: 'start', to: 'assign', edgeType: 'next', pathD: 'M 280 46 L 280 74' },
+      { id: 'e_assign', from: 'assign', to: 'cond_1', edgeType: 'next', pathD: 'M 280 118 L 280 150' },
+      {
+        id: 'e_true',
+        from: 'cond_1',
+        to: 'act_true',
+        label: 'Đúng',
+        edgeType: 'true',
+        pathD: 'M 410 188 L 444 188 L 444 264',
+        labelPos: { x: 432, y: 174 },
+      },
+      {
+        id: 'e_false',
+        from: 'cond_1',
+        to: 'act_else',
+        label: 'Sai',
+        edgeType: 'false',
+        pathD: 'M 150 188 L 127 188 L 127 264',
+        labelPos: { x: 136, y: 174 },
+      },
+      {
+        id: 'e_true_after',
+        from: 'act_true',
+        to: 'act_after',
+        edgeType: 'next',
+        pathD: 'M 444 318 L 444 379 L 410 379',
+      },
+      {
+        id: 'e_else_after',
+        from: 'act_else',
+        to: 'act_after',
+        edgeType: 'next',
+        pathD: 'M 127 318 L 127 379 L 150 379',
+      },
+      { id: 'e_end', from: 'act_after', to: 'end', edgeType: 'next', pathD: 'M 280 404 L 280 434' },
+    ];
+
+    const subEvaluations: SubExpressionResult[] = [
+      {
+        id: 'sub1',
+        expression: 'het_ve',
+        substituted: formatPyValue(hetVe),
+        result: hetVe,
+      },
+      {
+        id: 'sub2',
+        expression: 'not het_ve',
+        substituted: `not ${formatPyValue(hetVe)}`,
+        result: condPass,
+      },
+    ];
+
+    const rec = new TraceRecorder(flowNodes.map((n) => n.id), flowEdges.map((e) => e.id));
+    rec.nodeStates.start = 'taken';
+    rec.pushStep({
+      kind: 'start',
+      lineIndex: -1,
+      nodeId: 'start',
+      title: 'Bắt đầu chương trình',
+      explanation: 'Luồng thực thi bắt đầu tại khối Bắt đầu cho ví dụ if - else dùng toán tử not.',
+    });
+
+    rec.mem.het_ve = hetVe;
+    rec.edgeStates.e_start = 'taken';
+    rec.nodeStates.assign = 'taken';
+    rec.pushStep({
+      kind: 'assign',
+      lineIndex: 0,
+      nodeId: 'assign',
+      edgeIdFromPrev: 'e_start',
+      title: 'Khởi tạo biến het_ve',
+      explanation: `Gán het_ve = ${formatPyValue(hetVe)} vào bộ nhớ.`,
+      changedVar: 'het_ve',
+    });
+
+    rec.edgeStates.e_assign = 'taken';
+    rec.nodeStates.cond_1 = condPass ? 'taken' : 'false';
+    rec.evaluatedCount += 1;
+    rec.badges[1] = {
+      text: `not ${formatPyValue(hetVe)} → ${condPass ? 'Đúng' : 'Sai'}`,
+      result: condPass,
+    };
+    rec.pushStep({
+      kind: 'eval_cond',
+      lineIndex: 1,
+      nodeId: 'cond_1',
+      edgeIdFromPrev: 'e_assign',
+      title: 'Phủ định điều kiện bằng toán tử not',
+      explanation: condPass
+        ? 'Vì het_ve là False nên not False trả về Đúng (True) → Rẽ vào nhánh if.'
+        : 'Vì het_ve là True nên not True trả về Sai (False) → Rẽ sang nhánh else.',
+      expression: 'not het_ve',
+      substituted: `not ${formatPyValue(hetVe)}`,
+      condResult: condPass,
+      subEvaluations,
+    });
+
+    if (condPass) {
+      rec.edgeStates.e_true = 'taken';
+      rec.edgeStates.e_false = 'untaken';
+      rec.edgeStates.e_else_after = 'untaken';
+      rec.nodeStates.act_true = 'taken';
+      rec.markSkippedNodes(['act_else'], [3, 4]);
+
+      rec.mem.trang_thai = 'Đặt vé thành công';
+      rec.pushStep({
+        kind: 'exec_stmt',
+        lineIndex: 2,
+        nodeId: 'act_true',
+        edgeIdFromPrev: 'e_true',
+        title: 'Thực hiện nhánh if',
+        explanation: 'Gán trang_thai = "Đặt vé thành công" và bỏ qua nhánh else.',
+        changedVar: 'trang_thai',
+      });
+      rec.edgeStates.e_true_after = 'taken';
+    } else {
+      rec.edgeStates.e_false = 'taken';
+      rec.edgeStates.e_true = 'untaken';
+      rec.edgeStates.e_true_after = 'untaken';
+      rec.nodeStates.act_else = 'taken';
+      rec.markSkippedNodes(['act_true'], [2]);
+
+      rec.pushStep({
+        kind: 'enter_else',
+        lineIndex: 3,
+        nodeId: 'act_else',
+        edgeIdFromPrev: 'e_false',
+        title: 'Đi vào nhánh else',
+        explanation: 'not True cho giá trị False nên chuyển sang nhánh else.',
+      });
+
+      rec.mem.trang_thai = 'Đã hết vé';
+      rec.pushStep({
+        kind: 'exec_stmt',
+        lineIndex: 4,
+        nodeId: 'act_else',
+        title: 'Thực hiện nhánh else',
+        explanation: 'Gán trang_thai = "Đã hết vé".',
+        changedVar: 'trang_thai',
+      });
+      rec.edgeStates.e_else_after = 'taken';
+    }
+
+    rec.nodeStates.act_after = 'taken';
+    rec.consoleOut.push(`Trạng thái: ${rec.mem.trang_thai}`);
+    rec.pushStep({
+      kind: 'exec_stmt',
+      lineIndex: 5,
+      nodeId: 'act_after',
+      edgeIdFromPrev: condPass ? 'e_true_after' : 'e_else_after',
+      title: 'In trạng thái đặt vé',
+      explanation: `Hai nhánh hợp nhất tại dòng 6 và in ra: Trạng thái: ${rec.mem.trang_thai}.`,
+    });
+
+    rec.edgeStates.e_end = 'taken';
+    rec.nodeStates.end = 'taken';
+    rec.pushStep({
+      kind: 'finish',
+      lineIndex: -1,
+      nodeId: 'end',
+      edgeIdFromPrev: 'e_end',
+      title: 'Kết thúc chương trình',
+      explanation: 'Hoàn tất mô phỏng if - else với toán tử not tại khối Kết thúc.',
+    });
+
+    return {
+      scenario,
+      lines,
+      flowNodes,
+      flowEdges,
+      svgWidth: 575,
+      svgHeight: 482,
+      trace: rec.steps,
+      finalConsole: [...rec.consoleOut],
+      finalBranchLabel: condPass ? 'Nhánh if (Đặt vé thành công)' : 'Nhánh else (Đã hết vé)',
+      evaluatedConditionsCount: rec.evaluatedCount,
+      skippedBranchesCount: 1,
+    };
+  }
+
+  // Ví dụ 1: if - else đơn giản (diem >= 5.0)
   const c1 = conds[0];
-  const condPass = compareNumbers(diem, c1.op, c1.threshold);
+  const val = Number(values.diem ?? 6.5);
+  const condPass = compareNumbers(val, c1.op, c1.threshold);
 
   const lines: CodeLine[] = [
     makeLine(1, 0, [
       { text: 'diem', kind: 'var' },
       { text: ' = ', kind: 'operator' },
-      { text: String(diem), kind: 'number' },
+      { text: String(val), kind: 'number' },
     ], { nodeId: 'assign' }),
     makeLine(2, 0, [
       { text: 'if ', kind: 'keyword' },
@@ -2277,7 +3863,7 @@ function buildCustomBuilder(
     {
       id: 'assign',
       kind: 'assign',
-      label: `diem = ${diem}`,
+      label: `diem = ${val}`,
       x: 180,
       y: 74,
       width: 200,
@@ -2288,7 +3874,7 @@ function buildCustomBuilder(
       id: 'cond_1',
       kind: 'decision',
       label: `diem ${c1.op} ${c1.threshold}?`,
-      sublabel: `${diem} ${c1.op} ${c1.threshold}`,
+      sublabel: `${val} ${c1.op} ${c1.threshold}`,
       x: 165,
       y: 148,
       width: 230,
@@ -2302,7 +3888,7 @@ function buildCustomBuilder(
       sublabel: 'ket_qua = "Đạt"',
       x: 330,
       y: 262,
-      width: 220,
+      width: 224,
       height: 54,
       lineIndex: 2,
     },
@@ -2311,9 +3897,9 @@ function buildCustomBuilder(
       kind: 'action',
       label: 'Nhánh else (Sai)',
       sublabel: 'ket_qua = "Chưa đạt"',
-      x: 20,
+      x: 16,
       y: 262,
-      width: 220,
+      width: 224,
       height: 54,
       lineIndex: 4,
     },
@@ -2322,9 +3908,9 @@ function buildCustomBuilder(
       kind: 'action',
       label: 'In kết quả cuối cùng',
       sublabel: 'print("Kết quả:", ket_qua)',
-      x: 160,
+      x: 155,
       y: 352,
-      width: 240,
+      width: 250,
       height: 50,
       lineIndex: 5,
     },
@@ -2340,7 +3926,7 @@ function buildCustomBuilder(
       to: 'act_true',
       label: 'Đúng',
       edgeType: 'true',
-      pathD: 'M 395 187 L 440 187 L 440 262',
+      pathD: 'M 395 187 L 442 187 L 442 262',
       labelPos: { x: 420, y: 173 },
     },
     {
@@ -2349,7 +3935,7 @@ function buildCustomBuilder(
       to: 'act_else',
       label: 'Sai',
       edgeType: 'false',
-      pathD: 'M 165 187 L 130 187 L 130 262',
+      pathD: 'M 165 187 L 128 187 L 128 262',
       labelPos: { x: 145, y: 173 },
     },
     {
@@ -2357,21 +3943,29 @@ function buildCustomBuilder(
       from: 'act_true',
       to: 'act_after',
       edgeType: 'next',
-      pathD: 'M 440 316 L 440 377 L 400 377',
+      pathD: 'M 442 316 L 442 377 L 405 377',
     },
     {
       id: 'e_else_after',
       from: 'act_else',
       to: 'act_after',
       edgeType: 'next',
-      pathD: 'M 130 316 L 130 377 L 160 377',
+      pathD: 'M 128 316 L 128 377 L 155 377',
     },
     { id: 'e_end', from: 'act_after', to: 'end', edgeType: 'next', pathD: 'M 280 402 L 280 432' },
   ];
 
   const rec = new TraceRecorder(flowNodes.map((n) => n.id), flowEdges.map((e) => e.id));
   rec.nodeStates.start = 'taken';
-  rec.mem.diem = diem;
+  rec.pushStep({
+    kind: 'start',
+    lineIndex: -1,
+    nodeId: 'start',
+    title: 'Bắt đầu chương trình',
+    explanation: 'Luồng thực thi bắt đầu tại khối Bắt đầu và khởi tạo biến diem.',
+  });
+
+  rec.mem.diem = val;
   rec.edgeStates.e_start = 'taken';
   rec.nodeStates.assign = 'taken';
 
@@ -2381,14 +3975,17 @@ function buildCustomBuilder(
     nodeId: 'assign',
     edgeIdFromPrev: 'e_start',
     title: 'Khởi tạo biến diem',
-    explanation: `Gán giá trị diem = ${diem} vào bộ nhớ.`,
+    explanation: `Gán giá trị diem = ${val} vào bộ nhớ.`,
     changedVar: 'diem',
   });
 
   rec.edgeStates.e_assign = 'taken';
   rec.nodeStates.cond_1 = condPass ? 'taken' : 'false';
   rec.evaluatedCount += 1;
-  rec.badges[1] = { text: `${diem} ${c1.op} ${c1.threshold} → ${condPass ? 'Đúng' : 'Sai'}`, result: condPass };
+  rec.badges[1] = {
+    text: `${val} ${c1.op} ${c1.threshold} → ${condPass ? 'Đúng' : 'Sai'}`,
+    result: condPass,
+  };
 
   rec.pushStep({
     kind: 'eval_cond',
@@ -2397,10 +3994,10 @@ function buildCustomBuilder(
     edgeIdFromPrev: 'e_assign',
     title: 'Kiểm tra điều kiện if',
     explanation: condPass
-      ? `${diem} ${c1.op} ${c1.threshold} là Đúng (True) → Bấm bước tiếp theo để rẽ vào nhánh if (dòng 3).`
-      : `${diem} ${c1.op} ${c1.threshold} là Sai (False) → Bấm bước tiếp theo để rẽ vào nhánh else (dòng 4–5).`,
+      ? `${val} ${c1.op} ${c1.threshold} là Đúng (True) → Bấm bước tiếp theo để rẽ vào nhánh if (dòng 3).`
+      : `${val} ${c1.op} ${c1.threshold} là Sai (False) → Bấm bước tiếp theo để rẽ vào nhánh else (dòng 4–5).`,
     expression: `diem ${c1.op} ${c1.threshold}`,
-    substituted: `${diem} ${c1.op} ${c1.threshold}`,
+    substituted: `${val} ${c1.op} ${c1.threshold}`,
     condResult: condPass,
   });
 
@@ -2463,6 +4060,14 @@ function buildCustomBuilder(
 
   rec.edgeStates.e_end = 'taken';
   rec.nodeStates.end = 'taken';
+  rec.pushStep({
+    kind: 'finish',
+    lineIndex: -1,
+    nodeId: 'end',
+    edgeIdFromPrev: 'e_end',
+    title: 'Kết thúc chương trình',
+    explanation: 'Đã hoàn thành câu lệnh if - else tự ghép và dừng tại khối Kết thúc.',
+  });
 
   return {
     scenario,

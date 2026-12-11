@@ -8,10 +8,13 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { CUSTOM_SUB_LESSONS, LOGICAL_SUB_LESSONS } from '../engine/pythonBranching';
 import {
   ComparisonOp,
   ConditionOverride,
+  CustomSubLessonId,
   LogicCombinator,
+  LogicalSubLessonId,
   ScenarioDefinition,
   VariableValue,
   VariableValuesMap,
@@ -19,6 +22,10 @@ import {
 
 interface VariableControlsProps {
   scenario: ScenarioDefinition;
+  logicalSubId?: LogicalSubLessonId;
+  onSelectLogicalSub?: (id: LogicalSubLessonId) => void;
+  customSubId?: CustomSubLessonId;
+  onSelectCustomSub?: (id: CustomSubLessonId) => void;
   values: VariableValuesMap;
   conditions: ConditionOverride[];
   logicCombinator: LogicCombinator;
@@ -41,6 +48,10 @@ const OPERATORS: ComparisonOp[] = ['>', '>=', '<', '<=', '==', '!='];
 
 export const VariableControls: React.FC<VariableControlsProps> = ({
   scenario,
+  logicalSubId = 'logic_and',
+  onSelectLogicalSub,
+  customSubId = 'custom_score',
+  onSelectCustomSub,
   values,
   conditions,
   logicCombinator,
@@ -75,17 +86,85 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
     if (scenario.id === 'nested_if' && c0) {
       return `Cho đơn hàng (don_hang) và thẻ thành viên (la_thanh_vien). Nếu don_hang ${c0.op} ${c0.threshold}k: có thẻ VIP được miễn phí ship (0đ), không có thẻ phí 15k; ngược lại phí 30k.`;
     }
-    if (scenario.id === 'logical_ops' && c0) {
-      return `Kiểm tra quyền vào rạp phim: Khách cần có vé (co_ve = True) VÀ thỏa (tuoi ${c0.op} ${c0.threshold} ${logicCombinator} di_cung_nguoi_lon).`;
+    if (scenario.id === 'logical_ops') {
+      if (logicalSubId === 'logic_and' && c0) {
+        return `Bài 1 (Toán tử and): Học sinh được vào CLB Tin học khi đồng thời thỏa CẢ HAI điều kiện: diem_tin ${c0.op} ${c0.threshold} VÀ cham_hoc == True.`;
+      }
+      if (logicalSubId === 'logic_or' && c0) {
+        return `Bài 2 (Toán tử or): Khán giả được vào rạp phim 18+ khi thỏa ÍT NHẤT MỘT điều kiện: tuoi ${c0.op} ${c0.threshold} HOẶC có người lớn đi cùng (di_cung_nguoi_lon == True).`;
+      }
+      if (logicalSubId === 'logic_not') {
+        return `Bài 3 (Toán tử not): Cho trạng thái khóa tài khoản (bi_khoa). Nếu KHÔNG bị khóa (not bi_khoa cho kết quả True) thì đăng nhập thành công; ngược lại báo tài khoản đang bị khóa.`;
+      }
     }
-    if (scenario.id === 'custom_builder' && c0) {
-      return `Cho điểm kiểm tra (diem). Nếu diem ${c0.op} ${c0.threshold} thì xếp loại "Đạt", ngược lại xếp loại "Chưa đạt" và in kết quả. Hãy kéo thả các mảnh ghép vào câu lệnh if - else rồi bấm Chạy để quan sát!`;
+    if (scenario.id === 'custom_builder') {
+      if (customSubId === 'custom_and_or' && c0) {
+        return `Ví dụ 2 (if - else có and / or): Xét khen thưởng cuối kỳ. Nếu diem_tb ${c0.op} ${c0.threshold} ${logicCombinator === 'or' ? 'HOẶC' : 'VÀ'} hanh_kiem_tot (dùng ${logicCombinator}) thì "Được khen thưởng", ngược lại "Chưa đủ điều kiện".`;
+      }
+      if (customSubId === 'custom_not') {
+        return `Ví dụ 3 (if - else có not): Kiểm tra đặt vé xem phim qua biến het_ve. Nếu CHƯA hết vé (not het_ve là True) thì gán trang_thai = "Đặt vé thành công", ngược lại gán "Đã hết vé".`;
+      }
+      if (c0) {
+        return `Ví dụ 1 (if - else đơn giản): Cho điểm kiểm tra (diem). Nếu diem ${c0.op} ${c0.threshold} thì xếp loại "Đạt", ngược lại xếp loại "Chưa đạt" và in kết quả.`;
+      }
     }
     return scenario.problemStatement;
   };
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl px-3.5 py-2 shadow-xs relative shrink-0 space-y-2">
+      {/* 3 Sub-lessons bar inside 05. and / or / not */}
+      {scenario.id === 'logical_ops' && onSelectLogicalSub && (
+        <div className="flex flex-wrap items-center gap-1.5 pb-1.5 border-b border-slate-100">
+          <span className="text-[11px] font-bold text-slate-500 mr-1">
+            Chọn bài thực hành:
+          </span>
+          {LOGICAL_SUB_LESSONS.map((sub) => {
+            const active = sub.id === logicalSubId;
+            return (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => onSelectLogicalSub(sub.id)}
+                className={`px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-sky-600 text-white border-sky-700 shadow-2xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50 hover:text-sky-900 hover:border-sky-200'
+                }`}
+              >
+                {sub.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 3 Examples bar inside 06. Tự tùy chỉnh */}
+      {scenario.id === 'custom_builder' && onSelectCustomSub && (
+        <div className="flex flex-wrap items-center gap-1.5 pb-1.5 border-b border-slate-100">
+          <span className="text-[11px] font-bold text-slate-500 mr-1">
+            Chọn ví dụ thực hành:
+          </span>
+          {CUSTOM_SUB_LESSONS.map((sub) => {
+            const active = sub.id === customSubId;
+            return (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => onSelectCustomSub(sub.id)}
+                className={`px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-violet-700 text-white border-violet-800 shadow-2xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-violet-50 hover:text-violet-900 hover:border-violet-200'
+                }`}
+              >
+                {sub.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Problem Statement ("Đề bài") bar */}
       <div className="flex items-start sm:items-center gap-2 pb-1.5 border-b border-slate-100 text-xs">
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 font-bold shrink-0">
@@ -311,75 +390,77 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
             </div>
           </div>
 
-          <div className="space-y-2 pt-1 border-t border-slate-100">
-            <div className="text-[11px] font-medium text-slate-500">
-              Tùy chỉnh phép so sánh & ngưỡng:
-            </div>
-            {scenario.supportsLogicToggle && (
-              <div className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-700">Toán tử logic:</span>
-                <div className="inline-flex items-center p-0.5 bg-slate-200/80 rounded-md">
-                  {(['and', 'or'] as LogicCombinator[]).map((comb) => (
-                    <button
-                      key={comb}
-                      type="button"
-                      onClick={() => onChangeCombinator(comb)}
-                      className={`px-2.5 py-0.5 text-xs font-mono font-semibold rounded cursor-pointer ${
-                        logicCombinator === comb
-                          ? 'bg-slate-900 text-white'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {comb}
-                    </button>
-                  ))}
-                </div>
+          {conditions.length > 0 && (
+            <div className="space-y-2 pt-1 border-t border-slate-100">
+              <div className="text-[11px] font-medium text-slate-500">
+                Tùy chỉnh phép so sánh & ngưỡng:
               </div>
-            )}
-
-            {conditions.map((cond) => (
-              <div
-                key={cond.id}
-                className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg flex flex-wrap items-center justify-between gap-2"
-              >
-                <span className="text-xs font-medium text-slate-700">{cond.label}</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-semibold text-slate-800">
-                    {cond.variable}
-                  </span>
-                  <select
-                    aria-label={`Toán tử so sánh cho ${cond.label}`}
-                    value={cond.op}
-                    onChange={(e) =>
-                      onChangeCondition(cond.id, { op: e.target.value as ComparisonOp })
-                    }
-                    className="px-1.5 py-0.5 font-mono text-xs font-semibold text-sky-800 bg-white border border-slate-300 rounded cursor-pointer"
-                  >
-                    {OPERATORS.map((op) => (
-                      <option key={op} value={op}>
-                        {op}
-                      </option>
+              {scenario.supportsLogicToggle && (
+                <div className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-slate-700">Toán tử logic:</span>
+                  <div className="inline-flex items-center p-0.5 bg-slate-200/80 rounded-md">
+                    {(['and', 'or'] as LogicCombinator[]).map((comb) => (
+                      <button
+                        key={comb}
+                        type="button"
+                        onClick={() => onChangeCombinator(comb)}
+                        className={`px-2.5 py-0.5 text-xs font-mono font-semibold rounded cursor-pointer ${
+                          logicCombinator === comb
+                            ? 'bg-slate-900 text-white'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {comb}
+                      </button>
                     ))}
-                  </select>
-                  <input
-                    type="number"
-                    aria-label={`Ngưỡng giá trị cho ${cond.label}`}
-                    min={cond.minThreshold - 50}
-                    max={cond.maxThreshold + 100}
-                    step={cond.stepThreshold}
-                    value={cond.threshold}
-                    onChange={(e) => {
-                      const val = parseFloat(e.target.value);
-                      if (!Number.isNaN(val)) {
-                        onChangeCondition(cond.id, { threshold: val });
-                      }
-                    }}
-                    className="w-16 px-2 py-0.5 font-mono text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded tabular-nums text-right"
-                  />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              )}
+
+              {conditions.map((cond) => (
+                <div
+                  key={cond.id}
+                  className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg flex flex-wrap items-center justify-between gap-2"
+                >
+                  <span className="text-xs font-medium text-slate-700">{cond.label}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono text-xs font-semibold text-slate-800">
+                      {cond.variable}
+                    </span>
+                    <select
+                      aria-label={`Toán tử so sánh cho ${cond.label}`}
+                      value={cond.op}
+                      onChange={(e) =>
+                        onChangeCondition(cond.id, { op: e.target.value as ComparisonOp })
+                      }
+                      className="px-1.5 py-0.5 font-mono text-xs font-semibold text-sky-800 bg-white border border-slate-300 rounded cursor-pointer"
+                    >
+                      {OPERATORS.map((op) => (
+                        <option key={op} value={op}>
+                          {op}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      aria-label={`Ngưỡng giá trị cho ${cond.label}`}
+                      min={cond.minThreshold - 50}
+                      max={cond.maxThreshold + 100}
+                      step={cond.stepThreshold}
+                      value={cond.threshold}
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        if (!Number.isNaN(val)) {
+                          onChangeCondition(cond.id, { threshold: val });
+                        }
+                      }}
+                      className="w-16 px-2 py-0.5 font-mono text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded tabular-nums text-right"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
