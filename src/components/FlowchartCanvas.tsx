@@ -185,23 +185,9 @@ export const FlowchartCanvas: React.FC<FlowchartCanvasProps> = ({
         const isTaken = eState === 'taken';
         const isUntaken = eState === 'untaken';
 
-        const fromNode = nodes.find((n) => n.id === edge.from);
-        const fromState = currentStep.nodeStates[edge.from];
-        const isMatchedOnEval =
-          fromNode?.kind === 'decision' &&
-          ((fromState === 'taken' && edge.edgeType === 'true') ||
-            (fromState === 'false' && edge.edgeType === 'false'));
-        const isOppositeOnEval =
-          fromNode?.kind === 'decision' &&
-          ((fromState === 'taken' && edge.edgeType === 'false') ||
-            (fromState === 'false' && edge.edgeType === 'true'));
-
-        const isBranchHighlighted = isTaken || isMatchedOnEval;
-        const isBranchDimmed = isUntaken || isOppositeOnEval;
-
         let strokeColor = '#CBD5E1';
         let marker = `url(#${prefix}-arrow-idle)`;
-        if (isBranchHighlighted) {
+        if (isTaken) {
           if (edge.edgeType === 'true') {
             strokeColor = '#16A34A';
             marker = `url(#${prefix}-arrow-taken-true)`;
@@ -219,12 +205,12 @@ export const FlowchartCanvas: React.FC<FlowchartCanvasProps> = ({
           : 62;
 
         return (
-          <g key={edge.id} className={isBranchDimmed ? 'opacity-35' : 'opacity-100'}>
+          <g key={edge.id} className={isUntaken ? 'opacity-35' : 'opacity-100'}>
             <path
               d={edge.pathD}
               fill="none"
               stroke={strokeColor}
-              strokeWidth={isBranchHighlighted ? 2.8 : 1.6}
+              strokeWidth={isTaken ? 2.8 : 1.6}
               className={isTaken ? 'flow-edge-active' : undefined}
               markerEnd={marker}
             />
@@ -237,20 +223,20 @@ export const FlowchartCanvas: React.FC<FlowchartCanvasProps> = ({
                   height={23}
                   rx={6}
                   fill={
-                    isBranchHighlighted
+                    isTaken
                       ? edge.edgeType === 'true'
                         ? '#16A34A'
                         : '#DC2626'
                       : '#FFFFFF'
                   }
                   stroke={
-                    isBranchHighlighted
+                    isTaken
                       ? edge.edgeType === 'true'
                         ? '#15803D'
                         : '#B91C1C'
                       : '#CBD5E1'
                   }
-                  strokeWidth={isBranchHighlighted ? 1.6 : 1.1}
+                  strokeWidth={isTaken ? 1.6 : 1.1}
                 />
                 <text
                   x={0}
@@ -259,7 +245,7 @@ export const FlowchartCanvas: React.FC<FlowchartCanvasProps> = ({
                   fontSize="12.5"
                   fontWeight="700"
                   fontFamily="Plus Jakarta Sans, sans-serif"
-                  fill={isBranchHighlighted ? '#FFFFFF' : '#475569'}
+                  fill={isTaken ? '#FFFFFF' : '#475569'}
                 >
                   {edge.label}
                 </text>
