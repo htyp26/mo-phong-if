@@ -1,0 +1,6 @@
+{
+  "name": "PyBranch — Mô phỏng Rẽ nhánh Python",
+  "description": "Ứng dụng mô phỏng trực quan cấu trúc rẽ nhánh if, elif, else và biểu thức điều kiện trong Python với khả năng tùy chỉnh giá trị để theo dõi từng bước thực thi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
