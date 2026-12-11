@@ -78,9 +78,8 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
     if (scenario.id === 'logical_ops' && c0) {
       return `Kiểm tra quyền vào rạp phim: Khách cần có vé (co_ve = True) VÀ thỏa (tuoi ${c0.op} ${c0.threshold} ${logicCombinator} di_cung_nguoi_lon).`;
     }
-    if (scenario.id === 'custom_builder' && conditions.length >= 3) {
-      const [cx, cy, celif] = conditions;
-      return `Cho hai số x, y. Nếu (x ${cx.op} ${cx.threshold} ${logicCombinator} y ${cy.op} ${cy.threshold}) vào Nhánh 1; elif x ${celif.op} ${celif.threshold} vào Nhánh 2; else vào Nhánh 3.`;
+    if (scenario.id === 'custom_builder' && c0) {
+      return `Cho điểm kiểm tra (diem). Nếu diem ${c0.op} ${c0.threshold} thì xếp loại "Đạt", ngược lại xếp loại "Chưa đạt" và in kết quả. Hãy kéo thả các mảnh ghép vào câu lệnh if - else rồi bấm Chạy để quan sát!`;
     }
     return scenario.problemStatement;
   };

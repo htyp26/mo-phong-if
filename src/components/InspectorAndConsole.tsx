@@ -2,22 +2,44 @@ import React from 'react';
 import { BookOpen, Box, Check, ClipboardList, Table2, X } from 'lucide-react';
 import { TraceStep } from '../types/simulation';
 
+export interface CustomBannerNotice {
+  badge: string;
+  title: string;
+  message: string;
+  tone: 'info' | 'warning' | 'error';
+}
+
 interface StepExplanationBannerProps {
   currentStep: TraceStep;
+  customBannerNotice?: CustomBannerNotice | null;
 }
 
 export const StepExplanationBanner: React.FC<StepExplanationBannerProps> = ({
   currentStep,
+  customBannerNotice,
 }) => {
+  const borderClass =
+    customBannerNotice?.tone === 'error'
+      ? 'border-rose-300'
+      : customBannerNotice?.tone === 'warning'
+        ? 'border-amber-300'
+        : 'border-emerald-300';
+
   return (
     <section
       aria-label="Giải thích bước đang thực thi"
-      className="bg-white border-2 border-emerald-300 rounded-2xl px-4 py-2.5 shadow-xs shrink-0"
+      className={`bg-white border-2 ${borderClass} rounded-2xl px-4 py-2.5 shadow-xs shrink-0`}
     >
       <div className="flex items-start sm:items-center gap-3.5">
         {/* Friendly educational guide mascot icon (non-AI deterministic explainer) */}
         <div
-          className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0"
+          className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
+            customBannerNotice?.tone === 'error'
+              ? 'bg-rose-50 border-rose-200'
+              : customBannerNotice?.tone === 'warning'
+                ? 'bg-amber-50 border-amber-200'
+                : 'bg-emerald-50 border-emerald-200'
+          }`}
           aria-hidden="true"
         >
           <svg
@@ -36,72 +58,95 @@ export const StepExplanationBanner: React.FC<StepExplanationBannerProps> = ({
           </svg>
         </div>
 
-        <div className="flex-1 min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11.5px] font-semibold">
-              <BookOpen className="w-3 h-3 text-emerald-700" aria-hidden="true" />
-              <span>Hướng dẫn giải thích từng bước</span>
-            </span>
-
-            <span className="text-[11px] font-medium text-slate-500 tabular-nums">
-              Bước {currentStep.stepIndex + 1} · Dòng {currentStep.lineIndex + 1}
-            </span>
-
-            {currentStep.kind === 'eval_cond' && currentStep.condResult !== undefined && (
+        {customBannerNotice ? (
+          <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${
-                  currentStep.condResult
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : 'bg-rose-50 text-rose-800 border-rose-200'
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11.5px] font-semibold ${
+                  customBannerNotice.tone === 'error'
+                    ? 'bg-rose-50 border-rose-200 text-rose-800'
+                    : customBannerNotice.tone === 'warning'
+                      ? 'bg-amber-50 border-amber-200 text-amber-900'
+                      : 'bg-emerald-50 border-emerald-200 text-emerald-800'
                 }`}
               >
-                {currentStep.condResult ? (
-                  <Check className="w-3 h-3" aria-hidden="true" />
-                ) : (
-                  <X className="w-3 h-3" aria-hidden="true" />
-                )}
-                <span>{currentStep.condResult ? 'ĐÚNG (True)' : 'SAI (False)'}</span>
+                <BookOpen className="w-3 h-3" aria-hidden="true" />
+                <span>{customBannerNotice.badge}</span>
               </span>
-            )}
-
-            {currentStep.expression && currentStep.substituted && (
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-800">
-                <span>{currentStep.expression}</span>
-                <span className="text-slate-400">⇒</span>
-                <strong className="text-sky-800 font-semibold">
-                  {currentStep.substituted}
-                </strong>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs sm:text-[13.5px] text-slate-900 leading-snug">
+              <span className="font-bold text-slate-950">{customBannerNotice.title}:</span>
+              <span className="text-slate-700">{customBannerNotice.message}</span>
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11.5px] font-semibold">
+                <BookOpen className="w-3 h-3 text-emerald-700" aria-hidden="true" />
+                <span>Hướng dẫn giải thích từng bước</span>
               </span>
-            )}
-          </div>
 
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs sm:text-[13.5px] text-slate-900 leading-snug">
-            <span className="font-bold text-slate-950">{currentStep.title}:</span>
-            <span className="text-slate-700">{currentStep.explanation}</span>
-          </div>
+              <span className="text-[11px] font-medium text-slate-500 tabular-nums">
+                Bước {currentStep.stepIndex + 1} · Dòng {currentStep.lineIndex + 1}
+              </span>
 
-          {currentStep.subEvaluations && currentStep.subEvaluations.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              {currentStep.subEvaluations.map((sub) => (
+              {currentStep.kind === 'eval_cond' && currentStep.condResult !== undefined && (
                 <span
-                  key={sub.id}
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-mono ${
-                    sub.result
-                      ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
-                      : 'bg-rose-50/70 border-rose-200 text-rose-900'
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${
+                    currentStep.condResult
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-rose-50 text-rose-800 border-rose-200'
                   }`}
                 >
-                  <span>
-                    {sub.expression} ({sub.substituted})
-                  </span>
-                  <span className="font-sans font-bold">
-                    {sub.result ? '✓ True' : '✕ False'}
-                  </span>
+                  {currentStep.condResult ? (
+                    <Check className="w-3 h-3" aria-hidden="true" />
+                  ) : (
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  )}
+                  <span>{currentStep.condResult ? 'ĐÚNG (True)' : 'SAI (False)'}</span>
                 </span>
-              ))}
+              )}
+
+              {currentStep.expression && currentStep.substituted && (
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-800">
+                  <span>{currentStep.expression}</span>
+                  <span className="text-slate-400">⇒</span>
+                  <strong className="text-sky-800 font-semibold">
+                    {currentStep.substituted}
+                  </strong>
+                </span>
+              )}
             </div>
-          )}
-        </div>
+
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs sm:text-[13.5px] text-slate-900 leading-snug">
+              <span className="font-bold text-slate-950">{currentStep.title}:</span>
+              <span className="text-slate-700">{currentStep.explanation}</span>
+            </div>
+
+            {currentStep.subEvaluations && currentStep.subEvaluations.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {currentStep.subEvaluations.map((sub) => (
+                  <span
+                    key={sub.id}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-mono ${
+                      sub.result
+                        ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+                        : 'bg-rose-50/70 border-rose-200 text-rose-900'
+                    }`}
+                  >
+                    <span>
+                      {sub.expression} ({sub.substituted})
+                    </span>
+                    <span className="font-sans font-bold">
+                      {sub.result ? '✓ True' : '✕ False'}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
