@@ -18,20 +18,35 @@ export const TopNav: React.FC<TopNavProps> = ({
 }) => {
   return (
     <header className="shrink-0 bg-white border-b border-slate-200">
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-5 h-12 flex items-center justify-between gap-4 sm:gap-8">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-5 py-1.5 sm:py-0 sm:h-12 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4 gap-y-1 sm:gap-6">
         <button
           type="button"
           onClick={() => {
             if (showComparator) onToggleComparator();
           }}
-          className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 rounded"
+          className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 rounded"
         >
           PyBranch
         </button>
 
+        <div className="flex items-center shrink-0 sm:order-3">
+          <button
+            type="button"
+            onClick={onToggleComparator}
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
+              showComparator
+                ? 'bg-slate-900 text-white'
+                : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
+            }`}
+          >
+            <GitCompareArrows className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>So sánh if-elif</span>
+          </button>
+        </div>
+
         <nav
           aria-label="Chọn bài mô phỏng rẽ nhánh"
-          className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1"
+          className="w-full sm:w-auto sm:flex-1 sm:order-2 flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-0.5 border-t border-slate-100 sm:border-t-0"
         >
           {SCENARIOS.map((item) => {
             const active = !showComparator && item.id === scenarioId;
@@ -57,22 +72,6 @@ export const TopNav: React.FC<TopNavProps> = ({
             );
           })}
         </nav>
-
-        <div className="flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={onToggleComparator}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
-              showComparator
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
-            }`}
-          >
-            <GitCompareArrows className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">So sánh if-elif</span>
-            <span className="sm:hidden">So sánh</span>
-          </button>
-        </div>
       </div>
     </header>
   );

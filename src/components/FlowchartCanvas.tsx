@@ -127,8 +127,8 @@ export const FlowchartCanvas: React.FC<FlowchartCanvasProps> = ({
       preserveAspectRatio="xMidYMid meet"
       className={
         largeMode
-          ? 'w-full max-w-[860px] max-h-[78vh] h-auto select-none'
-          : 'w-full h-full max-h-[480px] sm:max-h-full select-none'
+          ? 'w-full max-w-[860px] max-h-[80vh] h-auto select-none'
+          : 'w-full h-auto max-h-[68vh] sm:h-full sm:max-h-full select-none'
       }
       role="img"
       aria-label="Sơ đồ khối luồng thực thi câu lệnh rẽ nhánh Python"
@@ -442,7 +442,7 @@ export const FlowchartCanvas: React.FC<FlowchartCanvasProps> = ({
           </div>
         </div>
 
-        <div className="p-1.5 sm:p-2 bg-[#F8FAFC]/70 flex-1 min-h-0 flex items-center justify-center overflow-auto">
+        <div className="p-1.5 sm:p-2 bg-[#F8FAFC]/70 flex-1 min-h-0 flex items-center justify-center overflow-hidden sm:overflow-auto">
           {renderSvgDiagram('inline', false)}
         </div>
 
@@ -468,33 +468,33 @@ export const FlowchartCanvas: React.FC<FlowchartCanvasProps> = ({
 
       {isExpanded && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
           onClick={() => setIsExpanded(false)}
           role="dialog"
           aria-modal="true"
           aria-label="Sơ đồ khối phóng to"
         >
           <div
-            className="bg-white border border-slate-200 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden"
+            className="bg-white border border-slate-200 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3 border-b border-slate-200 bg-sky-50/80 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Compass className="w-4 h-4 text-sky-700" aria-hidden="true" />
-                <h3 className="text-sm font-bold text-sky-950">
+            <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-slate-200 bg-sky-50/80 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <Compass className="w-4 h-4 text-sky-700 shrink-0" aria-hidden="true" />
+                <h3 className="text-xs sm:text-sm font-bold text-sky-950 truncate">
                   Sơ đồ khối luồng thực thi (Chế độ xem lớn)
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsExpanded(false)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Đóng</span>
               </button>
             </div>
-            <div className="p-6 bg-[#F8FAFC] flex-1 overflow-auto flex items-center justify-center">
+            <div className="p-2.5 sm:p-6 bg-[#F8FAFC] flex-1 overflow-auto flex items-center justify-center">
               {renderSvgDiagram('modal', true)}
             </div>
           </div>

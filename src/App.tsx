@@ -302,7 +302,7 @@ export default function App() {
   const showCustomLockedPanels = isCustomMode && !customHasRun;
 
   return (
-    <div className="min-h-screen sm:h-screen sm:overflow-hidden flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden flex flex-col bg-[#F8FAFC] text-[#0F172A]">
       <TopNav
         scenarioId={scenarioId}
         onSelectScenario={handleSelectScenario}
@@ -310,7 +310,7 @@ export default function App() {
         onToggleComparator={() => setShowComparator((prev) => !prev)}
       />
 
-      <main className="flex-1 min-h-0 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-2.5 flex flex-col gap-2.5">
+      <main className="flex-1 min-h-0 max-w-[1600px] w-full mx-auto px-2.5 sm:px-4 lg:px-5 py-2 sm:py-2.5 flex flex-col gap-2 sm:gap-2.5">
         {showComparator ? (
           <PitfallComparator onClose={() => setShowComparator(false)} />
         ) : (

@@ -99,7 +99,7 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
 
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         {/* Left: Variable Inputs */}
-        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
           {scenario.variables.map((v) => {
             const currentVal = values[v.name] ?? v.defaultValue;
 
@@ -108,12 +108,12 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
               return (
                 <div
                   key={v.name}
-                  className="px-2.5 py-1.5 bg-sky-50/70 border border-sky-200 rounded-xl flex items-center gap-2"
+                  className="w-full sm:w-auto px-2.5 py-1.5 bg-sky-50/70 border border-sky-200 rounded-xl flex items-center justify-between sm:justify-start gap-2"
                 >
-                  <span className="text-xs font-semibold text-sky-900 font-mono">
+                  <span className="text-xs font-semibold text-sky-900 font-mono truncate">
                     {v.name}:
                   </span>
-                  <div className="inline-flex items-center p-0.5 bg-white border border-sky-200 rounded-lg">
+                  <div className="inline-flex items-center p-0.5 bg-white border border-sky-200 rounded-lg shrink-0">
                     <button
                       type="button"
                       onClick={() => onChangeValue(v.name, true)}
@@ -149,11 +149,11 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
             return (
               <div
                 key={v.name}
-                className="px-3 py-1.5 bg-sky-50/70 border border-sky-200 rounded-xl flex items-center gap-2.5"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 bg-sky-50/70 border border-sky-200 rounded-xl flex items-center justify-between sm:justify-start gap-2 sm:gap-2.5"
               >
                 <label
                   htmlFor={`var-input-${v.name}`}
-                  className="text-xs font-semibold text-sky-900 whitespace-nowrap"
+                  className="text-xs font-semibold text-sky-900 whitespace-nowrap shrink-0"
                 >
                   Giá trị <span className="font-mono">{v.name}</span>:
                 </label>
@@ -172,7 +172,7 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
                         : parseInt(e.target.value, 10);
                     onChangeValue(v.name, parsed);
                   }}
-                  className="w-20 sm:w-24 accent-sky-700 cursor-pointer h-1.5"
+                  className="flex-1 min-w-[68px] sm:flex-none sm:w-20 md:w-24 accent-sky-700 cursor-pointer h-1.5"
                 />
 
                 <input
@@ -191,7 +191,7 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
                       onChangeValue(v.name, parsed);
                     }
                   }}
-                  className="w-16 px-2 py-1 text-center font-mono text-xs font-bold text-slate-900 bg-white border border-sky-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-600"
+                  className="w-14 sm:w-16 px-1.5 sm:px-2 py-1 text-center font-mono text-xs font-bold text-slate-900 bg-white border border-sky-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-600 shrink-0"
                 />
               </div>
             );
@@ -200,7 +200,7 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
           <button
             type="button"
             onClick={() => setShowConditionPopover((p) => !p)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
               showConditionPopover
                 ? 'bg-sky-50 text-sky-900 border-sky-300'
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -212,12 +212,12 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
         </div>
 
         {/* Right: Playback Buttons matching reference screenshot */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onNextStep}
             disabled={stepIndex >= totalSteps - 1}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 disabled:opacity-45 disabled:pointer-events-none rounded-xl transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 disabled:opacity-45 disabled:pointer-events-none rounded-xl transition-colors whitespace-nowrap cursor-pointer shadow-xs"
           >
             <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Chạy từng bước</span>
@@ -226,7 +226,7 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
           <button
             type="button"
             onClick={onTogglePlay}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors whitespace-nowrap cursor-pointer shadow-xs"
           >
             {isPlaying ? (
               <>
@@ -244,13 +244,13 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
           <button
             type="button"
             onClick={onRestartSteps}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Làm lại</span>
           </button>
 
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl">
+          <div className="flex items-center justify-between sm:justify-start gap-1.5 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl">
             <label htmlFor="speed-select" className="text-xs text-slate-600 whitespace-nowrap">
               Tốc độ:
             </label>
@@ -270,7 +270,7 @@ export const VariableControls: React.FC<VariableControlsProps> = ({
 
       {/* Floating Popover for Presets + Condition Operator/Threshold Customization */}
       {showConditionPopover && (
-        <div className="absolute left-3 right-3 sm:right-auto sm:w-[460px] top-full mt-2 z-30 bg-white border border-slate-200 shadow-xl rounded-2xl p-4 space-y-3">
+        <div className="absolute left-3 right-3 sm:right-auto sm:w-[460px] max-h-[70vh] overflow-y-auto top-full mt-2 z-30 bg-white border border-slate-200 shadow-xl rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <span className="text-xs font-bold text-slate-900">
               Bộ giá trị mẫu & Tùy chỉnh biểu thức điều kiện

@@ -28,12 +28,12 @@ export const StepExplanationBanner: React.FC<StepExplanationBannerProps> = ({
   return (
     <section
       aria-label="Giải thích bước đang thực thi"
-      className={`bg-white border-2 ${borderClass} rounded-2xl px-4 py-2.5 shadow-xs shrink-0`}
+      className={`bg-white border-2 ${borderClass} rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 shadow-xs shrink-0`}
     >
-      <div className="flex items-start sm:items-center gap-3.5">
+      <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5">
         {/* Friendly educational guide mascot icon (non-AI deterministic explainer) */}
         <div
-          className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
+          className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl border flex items-center justify-center shrink-0 ${
             customBannerNotice?.tone === 'error'
               ? 'bg-rose-50 border-rose-200'
               : customBannerNotice?.tone === 'warning'
@@ -44,7 +44,7 @@ export const StepExplanationBanner: React.FC<StepExplanationBannerProps> = ({
         >
           <svg
             viewBox="0 0 40 40"
-            className="w-8 h-8"
+            className="w-6 h-6 sm:w-8 sm:h-8"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -109,7 +109,7 @@ export const StepExplanationBanner: React.FC<StepExplanationBannerProps> = ({
               )}
 
               {currentStep.expression && currentStep.substituted && (
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-800">
+                <span className="max-w-full inline-flex flex-wrap items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10.5px] sm:text-[11px] text-slate-800 break-all sm:break-normal">
                   <span>{currentStep.expression}</span>
                   <span className="text-slate-400">⇒</span>
                   <strong className="text-sky-800 font-semibold">
@@ -256,7 +256,7 @@ export const TraceTablePanel: React.FC<TraceTablePanelProps> = ({
                 ? 'grid-cols-1'
                 : currentStep.variablesSnapshot.length === 2
                   ? 'grid-cols-2'
-                  : 'grid-cols-3'
+                  : 'grid-cols-2 lg:grid-cols-3'
             }`}
           >
             {currentStep.variablesSnapshot.map((item) => {
@@ -264,17 +264,17 @@ export const TraceTablePanel: React.FC<TraceTablePanelProps> = ({
               return (
                 <div
                   key={item.name}
-                  className={`rounded-xl border px-2.5 py-1.5 text-center transition-colors ${
+                  className={`rounded-xl border px-2 py-1.5 text-center transition-colors min-w-0 ${
                     isChanged
                       ? 'bg-amber-100/90 border-amber-400 ring-2 ring-amber-300/60'
                       : 'bg-amber-50/85 border-amber-300/90'
                   }`}
                 >
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-mono font-semibold text-amber-900 truncate">
-                    <span>{item.name}</span>
-                    <span className="text-amber-700/80 font-normal">({item.pyType})</span>
+                  <div className="flex items-center justify-center gap-1 text-[10.5px] sm:text-[11px] font-mono font-semibold text-amber-900 truncate">
+                    <span className="truncate">{item.name}</span>
+                    <span className="text-amber-700/80 font-normal shrink-0">({item.pyType})</span>
                   </div>
-                  <div className="mt-0.5 font-mono text-base sm:text-lg font-bold text-slate-900 tabular-nums truncate">
+                  <div className="mt-0.5 font-mono text-sm sm:text-base xl:text-lg font-bold text-slate-900 tabular-nums truncate">
                     {item.displayValue}
                   </div>
                 </div>
@@ -284,7 +284,7 @@ export const TraceTablePanel: React.FC<TraceTablePanelProps> = ({
         </div>
 
         {/* Bottom block: Step-by-step Trace History Table */}
-        <div className="flex-1 min-h-[140px] flex flex-col gap-1.5">
+        <div className="flex-1 min-h-[150px] flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
               <ClipboardList className="w-3.5 h-3.5 text-sky-700" aria-hidden="true" />
@@ -295,14 +295,14 @@ export const TraceTablePanel: React.FC<TraceTablePanelProps> = ({
             </span>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-auto border border-slate-200 rounded-xl bg-white">
-            <table className="w-full text-left border-collapse text-[11.5px]">
+          <div className="flex-1 min-h-0 max-h-[300px] sm:max-h-none overflow-auto border border-slate-200 rounded-xl bg-white">
+            <table className="w-full min-w-[270px] text-left border-collapse text-[11px] xl:text-[11.5px]">
               <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 z-10">
                 <tr>
-                  <th className="py-2 px-2.5 font-semibold whitespace-nowrap">Bước</th>
-                  <th className="py-2 px-2 font-semibold whitespace-nowrap">Trạng thái</th>
-                  <th className="py-2 px-2 font-semibold">Biến nhớ</th>
-                  <th className="py-2 px-2.5 font-semibold">Ghi chú</th>
+                  <th className="py-1.5 xl:py-2 px-1.5 xl:px-2.5 font-semibold whitespace-nowrap">Bước</th>
+                  <th className="py-1.5 xl:py-2 px-1.5 xl:px-2 font-semibold whitespace-nowrap">Trạng thái</th>
+                  <th className="py-1.5 xl:py-2 px-1.5 xl:px-2 font-semibold">Biến nhớ</th>
+                  <th className="py-1.5 xl:py-2 px-1.5 xl:px-2.5 font-semibold">Ghi chú</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -318,15 +318,15 @@ export const TraceTablePanel: React.FC<TraceTablePanelProps> = ({
                           : 'hover:bg-slate-50'
                       }`}
                     >
-                      <td className="py-2 px-2.5 font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                      <td className="py-1.5 xl:py-2 px-1.5 xl:px-2.5 font-mono text-slate-700 tabular-nums whitespace-nowrap">
                         #{step.stepIndex + 1}
                         <span className="text-slate-400 ml-1">D{step.lineIndex + 1}</span>
                       </td>
-                      <td className="py-2 px-2 whitespace-nowrap">{getStepBadge(step)}</td>
-                      <td className="py-2 px-2 font-mono text-[11px] text-slate-800 tabular-nums">
+                      <td className="py-1.5 xl:py-2 px-1.5 xl:px-2 whitespace-nowrap">{getStepBadge(step)}</td>
+                      <td className="py-1.5 xl:py-2 px-1.5 xl:px-2 font-mono text-[10.5px] xl:text-[11px] text-slate-800 tabular-nums">
                         {formatVarsSummary(step)}
                       </td>
-                      <td className="py-2 px-2.5 text-slate-700 leading-snug">
+                      <td className="py-1.5 xl:py-2 px-1.5 xl:px-2.5 text-slate-700 leading-snug">
                         {step.title}
                       </td>
                     </tr>
